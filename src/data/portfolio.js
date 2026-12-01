@@ -27,9 +27,10 @@ export const portfolioData = {
         },
         {
             id: "hackathon-placements",
-            category: "Hackathons",
+            category: "Hackathons & Competitions",
             title: "Competitive Placements",
             results: [
+                "70th out of 351 (two-person team) — Malaysia Testing Cup 2026 Qualifier",
                 "1st Place — UPSI DICRATHON 2024",
                 "2nd Place — UTeM Code for Innovation 2025",
                 "Bronze Award  — STGEMS x SULAM IoT Bootcamp & Challenge 2024"
@@ -37,6 +38,13 @@ export const portfolioData = {
         }
     ],
     certificationsAndLearning: [
+        {
+            id: "mbot-graduate-technologist",
+            name: "Graduate Technologist (MBOT)",
+            note: "Information & Communication Technology (IT) · Approved 30 Nov 2026",
+            status: "Registered",
+            statusClass: "completed"
+        },
         {
             id: "talentlabs-backend-development",
             name: "TalentLabs Certified Associate in Back-End Development",
@@ -50,13 +58,6 @@ export const portfolioData = {
             note: "Certification preparation",
             status: "Self-study in progress",
             statusClass: "learning"
-        },
-        {
-            id: "cqrm",
-            name: "Certified Quantitative Risk Management (CQRM)",
-            note: "Examination completed",
-            status: "Certification pending",
-            statusClass: "pending"
         },
         {
             id: "kyouthxgift-2025",
@@ -96,7 +97,7 @@ export const rolesData = [
 export const chatData = [
     {
         q: "Who is Cad?",
-        a: "Cad (Arshad) is a First Class Honours Computer Science graduate and early-career Software Engineer. His strongest professional experience is in QA automation at Teleport, supported by backend, mobile and full-stack project work."
+        a: "Cad (Arshad) is a First Class Honours Computer Science graduate and early-career Software Engineer. He tests firmware and software at Beyondsoft on a Razer client project and previously worked on QA automation at Teleport. His project work includes backend, mobile and full-stack development."
     },
     {
         q: "What is your tech stack?",

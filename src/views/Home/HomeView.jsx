@@ -76,8 +76,11 @@ export const HomeView = ({ openFile }) => {
 
             {/* Bio */}
             <p className="hero-bio">
-                First Class Honours Computer Science graduate with professional experience in <span className="highlight">QA automation and API testing during internship</span>. I combine quality engineering with hands-on <span className="highlight">backend and mobile development</span> to build, test and improve reliable software.
-             </p>
+                First Class Honours Computer Science graduate with professional experience in{" "}
+                <span className="highlight">firmware and software testing, QA automation and API testing</span>.
+                I combine quality engineering with hands-on <span className="highlight">backend and mobile development</span>{" "}
+                to build, test and improve reliable software.
+            </p>
 
             {/* Action Buttons */}
             <div className="hero-actions">
