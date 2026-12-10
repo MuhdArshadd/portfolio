@@ -72,27 +72,52 @@ export const projectsData = [
     }
   },
   {
-    id: 4,
+    id: 9,
     projectArea: "development",
-    categories: ["MOBILE", "DATA AUTOMATION", "SOCIAL IMPACT"],
-    title: "MYCare - Community Support Hub",
-    description: "A Flutter application that centralizes support-service information, backed by PostgreSQL and Python collection workflows using Selenium and BeautifulSoup.",
-    tech: ["Flutter", "Python", "Selenium", "BeautifulSoup", "PostgreSQL", "OpenAI"],
+    categories: ["WEB APP", "INVENTORY MANAGEMENT"],
+    title: "ExpiryTrack - Inventory & Expiry Tracker",
+    description: "A responsive web app for tracking inventory by batch, spotting upcoming expiries and previewing monthly Email and Telegram reminders with sample data.",
+    tech: ["React", "TypeScript", "Tailwind CSS", "Vite", "localStorage"],
     links: [
-      { type: "github", url: "https://github.com/MuhdArshadd/MYCare" },
-      { type: "demo", url: "https://youtu.be/Q9NCwTdgixY" }
+      { type: "github", url: "https://github.com/MuhdArshadd/ExpiryTrack" },
+      { type: "website", url: "https://expirytrack-demo.vercel.app/" }
+    ],
+    status: "Public Demo",
+    details: {
+      challenge: "Make it easier to see which stock needs attention when the same SKU has multiple batches with different expiry dates or only an approximate date is known.",
+      solution: "Built a browser-based tracker with a stock dashboard, batch-level expiry rules and local storage. The demo starts with fictional inventory and works without sign-in.",
+      features: [
+        "Track multiple batches per SKU with an exact date, month and year, or estimated expiry",
+        "Review upcoming and expired stock with search and status filters",
+        "Update quantities, mark stock sold out or disposed, and restore deleted batches",
+        "Preview monthly Email and Telegram reminders for current stock, nothing due or empty stock",
+        "Export records to CSV or reset the sample data"
+      ],
+      outcome: "Visitors can add a batch, find it after refreshing and preview a reminder. Changes stay in their browser and reminder messages are simulated."
+    }
+  },
+  {
+    id: 6,
+    projectArea: "development",
+    categories: ["WEB", "FRONTEND", "CLIENT PROJECT"],
+    title: "BWR Services - Aircond Specialist",
+    description: "A responsive business website designed to establish a professional web presence and move visitors directly into a pre-filled WhatsApp booking flow.",
+    tech: ["React", "Tailwind CSS", "Vite", "Vercel"],
+    links: [
+      { type: "github", url: "https://github.com/MuhdArshadd/BWR_SERVICES" },
+      { type: "website", url: "https://bwr-services.vercel.app/" }
     ],
     status: "Completed",
     details: {
-      challenge: "Young adults in underserved communities can struggle to find current, centralized information about food banks, medical services and skill-building programmes.",
-      solution: "Led a student Agile team building a mobile application and Python data-collection workflow, translating coursework requirements into technical tasks and integrated features.",
+      challenge: "The service business relied on social platforms and needed a focused website that clearly explained its services and made enquiries straightforward.",
+      solution: "Designed and built a responsive React landing page with clear service information, social proof and a direct WhatsApp conversion path.",
       features: [
-        "Selenium and BeautifulSoup collection from 10+ web sources",
-        "Validation of scraped fields and content before integration",
-        "OpenAI-powered guidance chatbot",
-        "Google Maps and Places integration"
+        "Responsive mobile and desktop layouts",
+        "Pre-filled WhatsApp booking messages",
+        "Customer review presentation",
+        "Service-work image gallery"
       ],
-      outcome: "Delivered a working community-support application while demonstrating team leadership, mobile development, data automation and integration testing."
+      outcome: "Delivered a live, shareable business website that provides customers with a clearer path from discovery to enquiry."
     }
   },
   {
@@ -120,27 +145,27 @@ export const projectsData = [
     }
   },
   {
-    id: 6,
+    id: 4,
     projectArea: "development",
-    categories: ["WEB", "FRONTEND", "CLIENT PROJECT"],
-    title: "BWR Services - Aircond Specialist",
-    description: "A responsive business website designed to establish a professional web presence and move visitors directly into a pre-filled WhatsApp booking flow.",
-    tech: ["React", "Tailwind CSS", "Vite", "Vercel"],
+    categories: ["MOBILE", "DATA AUTOMATION", "SOCIAL IMPACT"],
+    title: "MYCare - Community Support Hub",
+    description: "A Flutter application that centralizes support-service information, backed by PostgreSQL and Python collection workflows using Selenium and BeautifulSoup.",
+    tech: ["Flutter", "Python", "Selenium", "BeautifulSoup", "PostgreSQL", "OpenAI"],
     links: [
-      { type: "github", url: "https://github.com/MuhdArshadd/BWR_SERVICES" },
-      { type: "website", url: "https://bwr-services.vercel.app/" }
+      { type: "github", url: "https://github.com/MuhdArshadd/MYCare" },
+      { type: "demo", url: "https://youtu.be/Q9NCwTdgixY" }
     ],
     status: "Completed",
     details: {
-      challenge: "The service business relied on social platforms and needed a focused website that clearly explained its services and made enquiries straightforward.",
-      solution: "Designed and built a responsive React landing page with clear service information, social proof and a direct WhatsApp conversion path.",
+      challenge: "Young adults in underserved communities can struggle to find current, centralized information about food banks, medical services and skill-building programmes.",
+      solution: "Led a student Agile team building a mobile application and Python data-collection workflow, translating coursework requirements into technical tasks and integrated features.",
       features: [
-        "Responsive mobile and desktop layouts",
-        "Pre-filled WhatsApp booking messages",
-        "Customer review presentation",
-        "Service-work image gallery"
+        "Selenium and BeautifulSoup collection from 10+ web sources",
+        "Validation of scraped fields and content before integration",
+        "OpenAI-powered guidance chatbot",
+        "Google Maps and Places integration"
       ],
-      outcome: "Delivered a live, shareable business website that provides customers with a clearer path from discovery to enquiry."
+      outcome: "Delivered a working community-support application while demonstrating team leadership, mobile development, data automation and integration testing."
     }
   },
   {
