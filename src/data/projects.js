@@ -155,6 +155,7 @@ export const projectsData = [
     tech: ["Flutter", "Python", "Selenium", "BeautifulSoup", "PostgreSQL", "OpenAI"],
     links: [
       { type: "github", url: "https://github.com/MuhdArshadd/MYCare" },
+      { type: "interactive", url: "https://muhammadarshad-portfolio.vercel.app/mycare/", embed: false },
       { type: "demo", url: "https://youtu.be/Q9NCwTdgixY" }
     ],
     status: "Completed",
