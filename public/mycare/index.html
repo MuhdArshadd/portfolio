@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Explore the MYCare mobile app and replay its data collection workflow with sample data.">
+  <meta name="theme-color" content="#ffffff">
+  <title>MYCare Live Demo</title>
+  <link rel="icon" href="./assets/launcher_icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="demo" aria-label="MYCare interactive demo">
+    <div class="device">
+      <div class="screen">
+        <div class="status-bar" aria-hidden="true"><b>9:41</b><span class="island"></span><span id="status-icons"></span></div>
+        <header id="app-bar"></header>
+        <section id="app-view" aria-label="App screen" tabindex="-1"></section>
+        <div id="app-action"></div>
+        <nav id="app-nav" aria-label="MYCare sections"></nav>
+        <div class="home-indicator" aria-hidden="true"><span></span></div>
+        <p id="toast" role="status" hidden></p>
+      </div>
+    </div>
+    <footer class="demo-controls">
+      <span>Sample data · Interactive demo</span>
+      <button id="reset" class="icon-button" aria-label="Reset demo" title="Reset demo"></button>
+      <button id="show-pipeline" class="workflow-button">How data gets here</button>
+    </footer>
+  </main>
+  <dialog id="pipeline" aria-labelledby="pipeline-title"></dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
