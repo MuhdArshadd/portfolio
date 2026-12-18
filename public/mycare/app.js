@@ -7,7 +7,7 @@ const view = byId('app-view');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
-const icon = name => '<svg class="icon" aria-hidden="true"><use href="./icons.svg#' + name + '"></use></svg>';
+const icon = name => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"></use></svg>';
 const image = (file, attrs = '') => '<img src="./assets/' + encodeURIComponent(file) + '" alt="" ' + attrs + '>';
 const btn = (label, action, value = '', cls = 'primary') =>
   '<button type="button" class="' + cls + '" data-action="' + action + '" data-value="' + escape(value) + '">' + label + '</button>';
