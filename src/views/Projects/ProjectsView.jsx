@@ -15,6 +15,10 @@ const projectLinkLabels = {
     card: 'Live Site →',
     modal: 'Visit Live Site →'
   },
+  interactive: {
+    card: 'Live Demo →',
+    modal: 'Open Live Demo →'
+  },
   demo: {
     card: 'YouTube Demo →',
     modal: 'Watch Demo →'
@@ -33,6 +37,7 @@ const ProjectCard = ({ project, onClick }) => (
     className={`project-card ${project.featured ? 'featured' : ''}`}
     onClick={() => onClick(project)}
     onKeyDown={(event) => {
+      if (event.target !== event.currentTarget) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         onClick(project);
@@ -95,6 +100,7 @@ const ProjectCard = ({ project, onClick }) => (
 // ==========================================
 const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
   if (!project) return null;
+  const interactive = project.links.find(link => link.type === 'interactive');
 
   return (
     <div className={`modal-backdrop ${isClosing ? 'closing' : ''}`} onClick={onBackdropClick}>
@@ -140,6 +146,17 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
             <h3 className="modal-section-title">Outcome</h3>
             <p className="modal-text outcome">{project.details.outcome}</p>
           </div>
+          {interactive && (
+            <section className="modal-section">
+              <h3 className="modal-section-title">Interactive Demo</h3>
+              <iframe
+                className="project-demo-frame"
+                src={interactive.url}
+                title="HeartCare interactive iPhone demo"
+                loading="lazy"
+              />
+            </section>
+          )}
         </div>
 
         <div className="modal-footer">

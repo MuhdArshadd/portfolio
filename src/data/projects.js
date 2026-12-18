@@ -55,6 +55,7 @@ export const projectsData = [
     tech: ["Flutter", "Dart", "Node.js", "Express.js", "PostgreSQL", "TensorFlow Lite"],
     links: [
       { type: "github", url: "https://github.com/MuhdArshadd/HeartCare" },
+      { type: "interactive", url: "https://heartcare-demo.vercel.app/?embed=1" },
       { type: "demo", url: "https://youtu.be/nRaeWM9NVCU" }
     ],
     status: "MyIPO Registered",
