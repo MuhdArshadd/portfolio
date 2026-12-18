@@ -172,29 +172,6 @@ export const projectsData = [
     }
   },
   {
-    id: 7,
-    projectArea: "development",
-    categories: ["DESKTOP", "JAVA", "OOP"],
-    title: "Car Service Maintenance System",
-    description: "A Java desktop system for customer service requests, payments and staff job assignments, built around object-oriented design and relational data.",
-    tech: ["Java", "MySQL", "OOP", "Eclipse"],
-    links: [
-      { type: "demo", url: "https://youtu.be/DDuG1yB9RN0" }
-    ],
-    status: "Completed",
-    details: {
-      challenge: "Replace manual tracking of service bookings, mechanic assignments and invoices with a structured application workflow.",
-      solution: "Built a role-based Java desktop application connected to MySQL, applying object-oriented principles across customer and staff workflows.",
-      features: [
-        "Staff and customer authentication",
-        "Service booking and schedule management",
-        "Payment and invoice workflows",
-        "Staff job-assignment dashboard"
-      ],
-      outcome: "Demonstrates foundational Java, object-oriented design and relational database integration."
-    }
-  },
-  {
     id: 8,
     projectArea: "development",
     categories: ["CLI", "C++", "DATABASES"],
