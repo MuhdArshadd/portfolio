@@ -1,5 +1,6 @@
 import React from 'react';
 import { techSkillsData } from '../../data/index.js';
+import { SkillBadge } from '../../components/skills/SkillBadge.jsx';
 import './SkillsView.css';
 
 export const SkillsView = () => {
@@ -25,9 +26,7 @@ export const SkillsView = () => {
             <p className="skill-category-description">{category.description}</p>
             <div className="skill-tag-list">
               {category.skills.map((skill) => (
-                <span key={skill} className="skill-capability" style={{ borderColor: `${category.accent}55` }}>
-                  {skill}
-                </span>
+                <SkillBadge key={skill} className="skill-capability" name={skill} style={{ borderColor: `${category.accent}55` }} />
               ))}
             </div>
           </div>
@@ -72,7 +71,7 @@ export const SkillsView = () => {
       <h3 className="section-heading">ALSO FAMILIAR WITH</h3>
       <div className="familiar-card">
         {techSkillsData.alsoFamiliar.map((item) => (
-          <span key={item} className="familiar-tag">{item}</span>
+          <SkillBadge key={item} className="familiar-tag" name={item} />
         ))}
       </div>
       

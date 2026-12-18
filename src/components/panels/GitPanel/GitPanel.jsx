@@ -1,9 +1,21 @@
 import React, { useState } from 'react';
 import { Icons } from '../../icons/Icons';
-import { gitHistoryData } from '../../../data/index.js';
+import { beyondsoftExperience, gitHistoryData } from '../../../data/index.js';
 import '../../../views/Experiences/ExperiencesView.css';
 import './GitPanel.css';
 import '../index.css';
+
+const BeyondsoftTimelineItem = () => (
+    <div className="timeline-item">
+        <div className="timeline-dot dot-blue active"></div>
+        <div className="timeline-date">{beyondsoftExperience.dates}</div>
+        <h3 className="timeline-role">{beyondsoftExperience.role}</h3>
+        <div className="timeline-company">@ {beyondsoftExperience.company} · {beyondsoftExperience.location}</div>
+        <p className="timeline-desc">
+            Test firmware and software across supported configurations, document defects, and verify fixes through retesting and regression testing.
+        </p>
+    </div>
+);
 
 export const DiffView = ({ onClose }) => {
     return (
@@ -33,8 +45,9 @@ export const DiffView = ({ onClose }) => {
                         </h2>
                         
                         <div className="timeline-container">
+                            <BeyondsoftTimelineItem />
                             <div className="timeline-item">
-                                <div className="timeline-dot dot-blue active"></div>
+                                <div className="timeline-dot dot-blue"></div>
                                 <div className="timeline-date">Oct 2025 - Apr 2026</div>
                                 <h3 className="timeline-role">Quality Assurance Intern</h3>
                                 <div className="timeline-company">@ Teleport Platforms Sdn. Bhd.</div>
@@ -76,6 +89,8 @@ export const DiffView = ({ onClose }) => {
                                     </div>
                                 </div>
                             </div>
+
+                            <BeyondsoftTimelineItem />
 
                             {/* The existing Teleport Internship */}
                             <div className="timeline-item">

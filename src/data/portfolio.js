@@ -1,3 +1,10 @@
+export const beyondsoftExperience = {
+    dates: "Oct 2026 – Present",
+    role: "Tester (Client Project: Razer)",
+    company: "Beyondsoft (Malaysia) Sdn. Bhd.",
+    location: "Kuala Lumpur, Malaysia",
+};
+
 export const portfolioData = {
     name: "Muhammad Arshad Bin Mohamad Din",
     role: "Software Engineer | Quality Engineering",

@@ -1,4 +1,6 @@
 import React from 'react';
+import { SkillBadge } from '../../components/skills/SkillBadge.jsx';
+import { beyondsoftExperience } from '../../data/index.js';
 import './ExperiencesView.css';
 import '../index.css';
 
@@ -27,9 +29,9 @@ export const ExperiencesView = () => {
                     <div className="timeline-container">
                         <div className="timeline-item">
                             <div className="timeline-dot dot-blue active"></div>
-                            <div className="timeline-date">Oct 2026 – Present</div>
-                            <h3 className="timeline-role">Tester (Client Project: Razer)</h3>
-                            <div className="timeline-company">@ Beyondsoft (Malaysia) Sdn. Bhd. · Kuala Lumpur, Malaysia</div>
+                            <div className="timeline-date">{beyondsoftExperience.dates}</div>
+                            <h3 className="timeline-role">{beyondsoftExperience.role}</h3>
+                            <div className="timeline-company">@ {beyondsoftExperience.company} · {beyondsoftExperience.location}</div>
                             <ul className="timeline-achievements">
                                 <li>Execute manual functional and system testing of firmware and software across supported configurations and test environments.</li>
                                 <li>Identify, reproduce and document software and firmware defects with clear observations and supporting evidence.</li>
@@ -38,10 +40,10 @@ export const ExperiencesView = () => {
                                 <li>Maintain test records and communicate results and defect findings to QA team members and project stakeholders.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Firmware Testing</span>
-                                <span className="tech-badge">Functional &amp; System Testing</span>
-                                <span className="tech-badge">Regression Testing</span>
-                                <span className="tech-badge">Compatibility Testing</span>
+                                <SkillBadge className="tech-badge" name="Firmware Testing" />
+                                <SkillBadge className="tech-badge" name="Functional &amp; System Testing" />
+                                <SkillBadge className="tech-badge" name="Regression Testing" />
+                                <SkillBadge className="tech-badge" name="Compatibility Testing" />
                             </div>
                         </div>
 
@@ -60,14 +62,14 @@ export const ExperiencesView = () => {
                                 <li>Contributed to GCP Cloud Build configuration for repeatable automated execution across QA and UAT.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Karate Framework</span>
-                                <span className="tech-badge">Java</span>
-                                <span className="tech-badge">Cucumber BDD</span>
-                                <span className="tech-badge">Postman</span>
-                                <span className="tech-badge">Swagger UI</span>
-                                <span className="tech-badge">GCP Cloud Build</span>
-                                <span className="tech-badge">Jira</span>
-                                <span className="tech-badge">Bitbucket</span>
+                                <SkillBadge className="tech-badge" name="Karate Framework" />
+                                <SkillBadge className="tech-badge" name="Java" />
+                                <SkillBadge className="tech-badge" name="Cucumber BDD" />
+                                <SkillBadge className="tech-badge" name="Postman" />
+                                <SkillBadge className="tech-badge" name="Swagger UI" />
+                                <SkillBadge className="tech-badge" name="GCP Cloud Build" />
+                                <SkillBadge className="tech-badge" name="Jira" />
+                                <SkillBadge className="tech-badge" name="Bitbucket" />
                             </div>
                         </div>
                     </div>
@@ -92,9 +94,9 @@ export const ExperiencesView = () => {
                                 <li>Used AI to explore test scenarios and review findings while personally running tests and verifying results.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Exploratory Testing</span>
-                                <span className="tech-badge">Defect Reporting</span>
-                                <span className="tech-badge">AI-Assisted Testing</span>
+                                <SkillBadge className="tech-badge" name="Exploratory Testing" />
+                                <SkillBadge className="tech-badge" name="Defect Reporting" />
+                                <SkillBadge className="tech-badge" name="AI-Assisted Testing" />
                             </div>
                         </div>
 
@@ -108,9 +110,9 @@ export const ExperiencesView = () => {
                                 <li>Selected for an industry-focused Train-&-Place programme covering backend development, Express.js, algorithms, coding practice, and career readiness to prepare participants for technology roles.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Backend Development</span>
-                                <span className="tech-badge">Upskilling</span>
-                                <span className="tech-badge">Career Readiness</span>
+                                <SkillBadge className="tech-badge" name="Backend Development" />
+                                <SkillBadge className="tech-badge" name="Upskilling" />
+                                <SkillBadge className="tech-badge" name="Career Readiness" />
                             </div>
                         </div>
 
@@ -124,8 +126,8 @@ export const ExperiencesView = () => {
                                 <li>Secured Gold at iDRIVE 2025, and Silver at both InnoGEN 2026 and WINSTEM 2025 for 'HeartCare', an innovative mobile solution tackling cardiovascular health.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Full-Stack Mobile Development</span>
-                                <span className="tech-badge">Innovation</span>
+                                <SkillBadge className="tech-badge" name="Full-Stack Mobile Development" />
+                                <SkillBadge className="tech-badge" name="Innovation" />
                             </div>
                         </div>
 
@@ -139,8 +141,8 @@ export const ExperiencesView = () => {
                                 <li>Completed an intensive industry-preparation and upskilling initiative, graduating in the top 15% of the cohort with distinction.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Career Prep</span>
-                                <span className="tech-badge">Upskilling</span>
+                                <SkillBadge className="tech-badge" name="Career Prep" />
+                                <SkillBadge className="tech-badge" name="Upskilling" />
                             </div>
                         </div>
 
@@ -154,8 +156,8 @@ export const ExperiencesView = () => {
                                 <li>Competed in a 24-hour C++ hackathon tackling local waste management. Showcased rapid debugging by successfully rebuilding the core solution from scratch in under 12 hours.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">C++</span>
-                                <span className="tech-badge">Rapid Problem Solving</span>
+                                <SkillBadge className="tech-badge" name="C++" />
+                                <SkillBadge className="tech-badge" name="Rapid Problem Solving" />
                             </div>
                         </div>
 
@@ -169,8 +171,8 @@ export const ExperiencesView = () => {
                                 <li>Contributed to TourEase, a Flutter travel assistant, by integrating backend data and third-party APIs and validating responses with Postman and Python checks.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Mobile Backend Dev</span>
-                                <span className="tech-badge">API Integration</span>
+                                <SkillBadge className="tech-badge" name="Mobile Backend Dev" />
+                                <SkillBadge className="tech-badge" name="API Integration" />
                             </div>
                         </div>
 
@@ -184,9 +186,9 @@ export const ExperiencesView = () => {
                                 <li>Mentored primary students to build an IoT-based automated system using Micro:bit, securing the Bronze Award in the final exhibition phase for technical execution.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">IoT</span>
-                                <span className="tech-badge">Leadership</span>
-                                <span className="tech-badge">Mentorship</span>
+                                <SkillBadge className="tech-badge" name="IoT" />
+                                <SkillBadge className="tech-badge" name="Leadership" />
+                                <SkillBadge className="tech-badge" name="Mentorship" />
                             </div>
                         </div>
 
@@ -200,8 +202,8 @@ export const ExperiencesView = () => {
                                 <li>Awarded the bond-free YBR Scholarship in recognition of academic performance and extracurricular involvement.</li>
                             </ul>
                             <div className="timeline-tech">
-                                <span className="tech-badge">Academic Excellence</span>
-                                <span className="tech-badge">Scholar</span>
+                                <SkillBadge className="tech-badge" name="Academic Excellence" />
+                                <SkillBadge className="tech-badge" name="Scholar" />
                             </div>
                         </div>
                     </div>

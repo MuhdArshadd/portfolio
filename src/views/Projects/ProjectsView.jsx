@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { projectsData } from '../../data/index.js';
+import { SkillBadge } from '../../components/skills/SkillBadge.jsx';
 import './ProjectsView.css';
 
 const projectLinkLabels = {
@@ -38,7 +39,7 @@ const ProjectCard = ({ project, onClick }) => (
     onClick={() => onClick(project)}
     onKeyDown={(event) => {
       if (event.target !== event.currentTarget) return;
-      if (event.key === 'Enter' || event.key === ' ') {
+      if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         onClick(project);
       }
@@ -89,7 +90,7 @@ const ProjectCard = ({ project, onClick }) => (
 
     <div className="project-tech">
       {project.tech.map((tech) => (
-        <span key={tech} className="tech-tag">{tech}</span>
+        <SkillBadge key={tech} className="tech-tag" name={tech} />
       ))}
     </div>
   </article>
@@ -162,7 +163,7 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
         <div className="modal-footer">
           <div className="modal-tech">
             {project.tech.map((tech) => (
-              <span key={tech} className="modal-tech-tag">{tech}</span>
+              <SkillBadge key={tech} className="modal-tech-tag" name={tech} />
             ))}
           </div>
           
