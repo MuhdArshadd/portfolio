@@ -387,7 +387,8 @@
     display: block;
     width: 100%;
     max-width: 420px;
-    height: clamp(580px, 86dvh, 860px);
+    height: auto;
+    aspect-ratio: 420 / 880;
     margin-inline: auto;
     border: 0;
     background: #f5f5f7;
