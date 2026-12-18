@@ -130,6 +130,7 @@ export const projectsData = [
     tech: ["Flutter", "Dart", "Python", "REST APIs", "Postman", "Azure PostgreSQL"],
     links: [
       { type: "github", url: "https://github.com/MuhdArshadd/TourEase" },
+      { type: "interactive", url: "https://tourease-demo-chi.vercel.app/", embed: false },
       { type: "demo", url: "https://youtu.be/gQyQ8sYruE4" }
     ],
     status: "Completed",
