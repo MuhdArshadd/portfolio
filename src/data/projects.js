@@ -197,15 +197,16 @@ export const projectsData = [
     projectArea: "development",
     categories: ["CLI", "C++", "DATABASES"],
     title: "Tuition Centre Management System",
-    description: "A command-line management system built in C++ with MySQL to support enrolment, fee tracking and administrative workflows.",
-    tech: ["C++", "MySQL", "OOP", "SQL"],
+    description: "A C++ and PostgreSQL management system for a tuition centre, with a browser demo of student, tutor and admin workflows.",
+    tech: ["C++", "PostgreSQL", "OOP", "JavaScript"],
     links: [
-      { type: "github", url: "https://github.com/MuhdArshadd/TuitionCentre" }
+      { type: "github", url: "https://github.com/MuhdArshadd/TuitionCentre" },
+      { type: "interactive", url: "https://tuitioncentre-demo.vercel.app/", embed: false }
     ],
     status: "Completed",
     details: {
       challenge: "Reduce manual administration around student enrolment, class availability, fees and related records.",
-      solution: "Developed a C++ command-line application using object-oriented design and a relational MySQL database.",
+      solution: "Built a C++ command-line application backed by PostgreSQL and a browser demo with typed desktop menus and touch controls on mobile.",
       features: [
         "Student enrolment and class-capacity tracking",
         "Tuition fee calculation and payment records",

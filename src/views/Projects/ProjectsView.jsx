@@ -100,7 +100,7 @@ const ProjectCard = ({ project, onClick }) => (
 // ==========================================
 const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
   if (!project) return null;
-  const interactive = project.links.find(link => link.type === 'interactive');
+  const interactive = project.links.find(link => link.type === 'interactive' && link.embed !== false);
 
   return (
     <div className={`modal-backdrop ${isClosing ? 'closing' : ''}`} onClick={onBackdropClick}>
