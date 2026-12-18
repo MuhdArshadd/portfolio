@@ -175,7 +175,7 @@ dd { margin: 0; }
 .drawer-link { display: flex; align-items: center; gap: 13px; width: 100%; padding: 12px 8px; background: #fff; }
 .drawer-link .icon { color: #1266a6; }
 .drawer-link.logout, .drawer-link.logout .icon { color: #b52222; }
-.auth { min-height: 100%; padding: 20px 16px; background: #2196f3 url("./assets/background.png") center / cover no-repeat; }
+.auth { min-height: 100%; padding: 20px 16px; background: #2196f3 url("./assets/background.png?inline") center / cover no-repeat; }
 .auth-logo { display: grid; justify-items: center; gap: 3px; padding: 6px 0 14px; color: white; font-size: 1.6rem; text-shadow: 0 1px 4px #054480; }
 .auth-logo img { width: 80px; height: 80px; object-fit: contain; }
 .auth-card { padding: 15px; border-radius: 14px; background: white; }

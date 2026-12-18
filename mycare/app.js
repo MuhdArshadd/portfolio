@@ -4,11 +4,15 @@ import { setupPipeline } from './pipeline.js';
 
 const byId = id => document.getElementById(id);
 const view = byId('app-view');
+const artwork = import.meta.glob(
+  ['./assets/*.png', '!./assets/background.png', '!./assets/launcher_icon.png'],
+  { eager: true, query: '?inline', import: 'default' },
+);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
 const icon = name => '<svg class="icon" aria-hidden="true"><use href="#' + name + '"></use></svg>';
-const image = (file, attrs = '') => '<img src="./assets/' + encodeURIComponent(file) + '" alt="" ' + attrs + '>';
+const image = file => '<img src="' + artwork['./assets/' + file] + '" alt="">';
 const btn = (label, action, value = '', cls = 'primary') =>
   '<button type="button" class="' + cls + '" data-action="' + action + '" data-value="' + escape(value) + '">' + label + '</button>';
 const goButton = (label, target, cls) => btn(label, 'go', target, cls);
