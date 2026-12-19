@@ -219,7 +219,31 @@ button.explorer-file-item,button.explorer-folder-header,button.title-dropdown-it
 button.extension-card {text-align:left;width:100%}
 .sidebar-header button {width:32px;height:32px}
 
-/* Dark fills keep the demo link labels readable. */
+/* Consistent project actions on cards and in details. */
+.editor-content .project-card .project-link.github,
+.project-dialog .modal-link.github {
+    background: #394356;
+    border-color: #68758e;
+    color: #fff;
+}
+.editor-content .project-card .project-link.github:hover,
+.project-dialog .modal-link.github:hover {
+    background: #4b5870;
+    border-color: #8c9ab3;
+    color: #fff;
+}
+.editor-content .project-card .project-link.website,
+.project-dialog .modal-link.website {
+    background: #24559e;
+    border-color: #5486d1;
+    color: #fff;
+}
+.editor-content .project-card .project-link.website:hover,
+.project-dialog .modal-link.website:hover {
+    background: #2c65b9;
+    border-color: #85aff0;
+    color: #fff;
+}
 .editor-content .project-card .project-link.interactive,
 .project-dialog .modal-link.interactive {
     background: #16603f;
