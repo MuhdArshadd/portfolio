@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { FiFilm, FiCpu, FiActivity, FiPackage, FiWind, FiMap, FiUsers, FiBookOpen } from 'react-icons/fi';
+import React, { useState, useEffect, useRef } from 'react';
 import { projectsData } from '../../data/index.js';
 import { SkillBadge } from '../../components/skills/SkillBadge.jsx';
 import './ProjectsView.css';
@@ -33,25 +34,20 @@ const getProjectLinkLabel = (type, context) => (
 // ==========================================
 // 1. PROJECT CARD COMPONENT
 // ==========================================
+const symbols = { 1: FiFilm, 2: FiCpu, 3: FiActivity, 9: FiPackage, 6: FiWind, 5: FiMap, 4: FiUsers, 8: FiBookOpen };
+
 const ProjectCard = ({ project, onClick }) => (
   <article
     className={`project-card ${project.featured ? 'featured' : ''}`}
-    onClick={() => onClick(project)}
-    onKeyDown={(event) => {
-      if (event.target !== event.currentTarget) return;
-      if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        onClick(project);
-      }
+    onClick={event => {
+      event.currentTarget.querySelector('.project-title button').focus({preventScroll:true});
+      onClick(project);
     }}
-    role="button"
-    tabIndex="0"
-    aria-label={`View details for ${project.title}`}
   >
     <div className="project-header">
-      
-      {/* Row 1: Categories on Top */}
-      <div className="project-categories" style={{ marginBottom: '15px' }}>
+
+      {React.createElement(symbols[project.id] ?? FiCpu, { className: "project-symbol", "aria-hidden": true })}
+      <div className="project-categories">
         {project.categories.map((cat, idx) => (
           <span key={cat}>
             <span className="category-name">{cat}</span>
@@ -59,33 +55,13 @@ const ProjectCard = ({ project, onClick }) => (
           </span>
         ))}
       </div>
-      
-      {/* Row 2: Links on Left, Status on Right */}
-      <div className="project-meta-row">
-        <div className="project-links" onClick={(e) => e.stopPropagation()}>
-          {project.links.map((link) => (
-            <a 
-              key={link.type} 
-              href={link.url} 
-              className={`project-link ${link.type}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {getProjectLinkLabel(link.type, 'card')}
-            </a>
-          ))}
-        </div>
-
-        {project.featured && (
-          <div className="project-status featured-project">
-            Featured Project
-          </div>
-        )}
-      </div>
-
     </div>
 
-    <h2 className="project-title">{project.title}</h2>
+    <h3 className="project-title">
+      <button aria-haspopup="dialog">
+        {project.title}<span aria-hidden="true"> &#8599;</span>
+      </button>
+    </h3>
     <p className="project-description">{project.description}</p>
 
     <div className="project-tech">
@@ -93,20 +69,51 @@ const ProjectCard = ({ project, onClick }) => (
         <SkillBadge key={tech} className="tech-tag" name={tech} />
       ))}
     </div>
+    <div className="project-meta-row">
+      <div className="project-links" onClick={(e) => e.stopPropagation()}>
+        {project.links.map((link) => (
+          <a
+            key={link.type}
+            href={link.url}
+            className={`project-link ${link.type}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {getProjectLinkLabel(link.type, 'card')}
+          </a>
+        ))}
+      </div>
+
+      {project.featured && (
+        <div className="project-status featured-project">
+          Featured Project
+        </div>
+      )}
+    </div>
   </article>
 );
 
 // ==========================================
 // 2. PROJECT MODAL COMPONENT
 // ==========================================
-const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
-  if (!project) return null;
+const ProjectModal = ({ project, onClose }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  const dismiss = () => {
+    ref.current.close();
+    onClose();
+  };
   const interactive = project.links.find(link => link.type === 'interactive' && link.embed !== false);
 
   return (
-    <div className={`modal-backdrop ${isClosing ? 'closing' : ''}`} onClick={onBackdropClick}>
-      <div className={`modal-content ${isClosing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
-        
+    <dialog ref={ref} className="project-dialog" onCancel={dismiss}
+      aria-labelledby="project-modal-title" onClick={e => { if (e.target === e.currentTarget) dismiss() }}>
+      <div className="modal-content">
+
         <div className="modal-header">
           <div className="modal-categories">
             {project.categories.map((cat, idx) => (
@@ -116,7 +123,7 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
               </span>
             ))}
           </div>
-          <button className="modal-close" onClick={onClose} aria-label="Close project details">×</button>
+          <button className="modal-close" onClick={dismiss} aria-label="Close project details">×</button>
         </div>
 
         <h2 className="modal-title" id="project-modal-title">{project.title}</h2>
@@ -166,12 +173,12 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
               <SkillBadge key={tech} className="modal-tech-tag" name={tech} />
             ))}
           </div>
-          
+
           <div className="modal-links">
             {project.links.map((link) => (
-              <a 
-                key={link.type} 
-                href={link.url} 
+              <a
+                key={link.type}
+                href={link.url}
                 className={`modal-link ${link.type}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -183,7 +190,7 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
         </div>
 
       </div>
-    </div>
+    </dialog>
   );
 };
 
@@ -192,26 +199,6 @@ const ProjectModal = ({ project, isClosing, onClose, onBackdropClick }) => {
 // ==========================================
 export const ProjectsView = () => {
   const [selectedProject, setSelectedProject] = useState(null);
-  const [isClosing, setIsClosing] = useState(false);
-
-  const openModal = (project) => {
-    setSelectedProject(project);
-    setIsClosing(false);
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeModal = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setSelectedProject(null);
-      document.body.style.overflow = 'unset';
-    }, 300);
-  };
-
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) closeModal();
-  };
-
   const projectSections = [
     {
       id: 'quality',
@@ -225,25 +212,15 @@ export const ProjectsView = () => {
     }
   ];
 
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && selectedProject) closeModal();
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [selectedProject]);
+
 
   return (
     <div className="projects-container animate-view">
-      
+
       <div className="projects-header-comment">
-        <span style={{ color: '#6a9955' }}>// projects.js : quality engineering + software development</span>
+        // projects.js
       </div>
       <h1 className="projects-title">Projects</h1>
-      <p className="projects-intro">
-        Testing projects show how I validate software; development projects show how I design and build it. HeartCare remains my flagship full-stack mobile project.
-      </p>
-
       {projectSections.map((section) => (
         <section className="project-section" key={section.id} aria-labelledby={`${section.id}-projects-title`}>
           <div className="project-section-header">
@@ -257,7 +234,7 @@ export const ProjectsView = () => {
                 <ProjectCard
                   key={project.id}
                   project={project}
-                  onClick={openModal}
+                  onClick={setSelectedProject}
                 />
               ))}
           </div>
@@ -265,13 +242,8 @@ export const ProjectsView = () => {
       ))}
 
       {/* Render the extracted Modal component */}
-      <ProjectModal 
-        project={selectedProject} 
-        isClosing={isClosing} 
-        onClose={closeModal} 
-        onBackdropClick={handleBackdropClick} 
-      />
-      
+      {selectedProject && <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
+
     </div>
   );
 };

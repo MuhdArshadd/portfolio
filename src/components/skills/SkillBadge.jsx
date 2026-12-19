@@ -62,10 +62,35 @@ const images = {
     Playwright: playwrightLogo,
 };
 
-export function SkillBadge({ name, className, style }) {
+function getSkillLogo(name) {
     const brand = Object.hasOwn(brandAliases, name) ? brandAliases[name] : name;
     const [Logo, color] = Object.hasOwn(logos, brand) ? logos[brand] : [];
     const image = Object.hasOwn(images, name) ? images[name] : null;
+    return { Logo, color, image };
+}
+
+export function GroupedSkillBadges({ skills, className, style }) {
+    const icons = [];
+    const labels = [];
+
+    for (const name of skills) {
+        const { Logo, image } = getSkillLogo(name);
+        (Logo || image ? icons : labels).push(name);
+    }
+
+    return (
+        <div className="grouped-skills">
+            {[icons, labels].filter(group => group.length).map(group => (
+                <div key={group[0]} className="grouped-skills-row">
+                    {group.map(name => <SkillBadge key={name} name={name} className={className} style={style} />)}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function SkillBadge({ name, className, style }) {
+    const { Logo, color, image } = getSkillLogo(name);
     const hasLogo = Boolean(Logo || image);
 
     return (

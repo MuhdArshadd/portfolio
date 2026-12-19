@@ -9,14 +9,14 @@ export const ExplorerPanel = ({ expandedFolders, toggleFolder, activeFile, openF
         
         <div className="sidebar-header" style={{ padding: '0 15px', height: '35px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', fontWeight: '600', letterSpacing: '0.5px', color: '#cccccc' }}>
             <span>EXPLORER</span>
-            <span style={{ cursor: 'pointer' }}>⋯</span>
+            <button aria-label="Find a file" onClick={()=>window.dispatchEvent(new CustomEvent("open-command-palette"))}>&#8943;</button>
         </div>
         
         <div className="sidebar-content" style={{ flex: 1, overflowY: 'auto', paddingTop: '10px' }}>
             <div className="folder-section">
                 
                 {/* --- FOLDER HEADER --- */}
-                <div className="explorer-folder-header" onClick={() => toggleFolder('PORTFOLIO')}>
+                <button aria-expanded={expandedFolders.includes('PORTFOLIO')} className="explorer-folder-header" onClick={() => toggleFolder('PORTFOLIO')}>
                     <span className="explorer-folder-icon">
                         {expandedFolders.includes('PORTFOLIO') ? <Icons.ChevronDown /> : <Icons.ChevronRight />}
                     </span>
@@ -26,7 +26,7 @@ export const ExplorerPanel = ({ expandedFolders, toggleFolder, activeFile, openF
                     </svg>
                     
                     <span className="explorer-folder-name">PORTFOLIO</span>
-                </div>
+                </button>
 
                 {/* --- FILES INSIDE FOLDER --- */}
                 {expandedFolders.includes('PORTFOLIO') && (
@@ -36,14 +36,13 @@ export const ExplorerPanel = ({ expandedFolders, toggleFolder, activeFile, openF
                         {fileSystem
                             .filter(file => file.name !== 'experiences.json (Working Tree)' && file.name !== 'Extension: Cad Copilot')
                             .map(file => (
-                                <div 
-                                    key={file.name} 
+                                <button aria-current={activeFile === file.name ? "page" : undefined} key={file.name}
                                     className={`explorer-file-item ${activeFile === file.name ? 'active' : ''}`} 
                                     onClick={() => openFile(file.name)}
                                 >
                                     {getFileIcon(file.name)}
                                     <span>{file.name}</span>
-                                </div>
+                                </button>
                             ))
                         }
                         

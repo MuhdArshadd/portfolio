@@ -164,10 +164,10 @@ export const ContactView = () => {
           
           <form onSubmit={handleSubmit} className="code-form" noValidate>
             <div className="form-group">
-              <label className="comment-text">
+              <label htmlFor="contact-name" className="comment-text">
                 YOUR_NAME <span className="required">*</span>
               </label>
-              <input 
+              <input id="contact-name" name="name" autoComplete="name"
                 type="text" 
                 placeholder="name" 
                 required 
@@ -177,10 +177,10 @@ export const ContactView = () => {
             </div>
 
             <div className="form-group">
-              <label className="comment-text">
+              <label htmlFor="contact-email" className="comment-text">
                 YOUR_EMAIL <span className="required">*</span>
               </label>
-              <input 
+              <input id="contact-email" name="email" autoComplete="email"
                 type="email" 
                 placeholder="email" 
                 required 
@@ -190,8 +190,8 @@ export const ContactView = () => {
             </div>
 
             <div className="form-group">
-              <label className="comment-text">SUBJECT</label>
-              <input 
+              <label htmlFor="contact-subject" className="comment-text">SUBJECT</label>
+              <input id="contact-subject" name="subject"
                 type="text" 
                 placeholder="subject" 
                 value={formData.subject}
@@ -200,10 +200,10 @@ export const ContactView = () => {
             </div>
 
             <div className="form-group">
-              <label className="comment-text">
+              <label htmlFor="contact-message" className="comment-text">
                 MESSAGE <span className="required">*</span>
               </label>
-              <textarea 
+              <textarea id="contact-message" name="message"
                 placeholder="'your message'" 
                 rows="5" 
                 required 

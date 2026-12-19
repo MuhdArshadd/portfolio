@@ -98,9 +98,9 @@ export const TerminalPanel = ({ toggleTerminal, height }) => {
                 
                 {/* Close Button */}
                 <div className="terminal-actions">
-                    <span className="terminal-close-btn" onClick={toggleTerminal}>
+                    <button aria-label="Close terminal" className="terminal-close-btn" onClick={toggleTerminal}>
                         <Icons.Close />
-                    </span>
+                    </button>
                 </div>
             </div>
 

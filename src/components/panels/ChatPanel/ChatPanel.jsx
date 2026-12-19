@@ -26,7 +26,7 @@ export const ChatPanel = ({ onClose }) => {
             {/* Header */}
             <div className="sidebar-header">
                 <span>CAD COPILOT</span>
-                <span style={{ cursor: 'pointer' }} onClick={onClose}><Icons.Close /></span>
+                <button aria-label="Close chat" onClick={onClose}><Icons.Close /></button>
             </div>
             
             {/* Message History */}

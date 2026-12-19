@@ -1,183 +1,69 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Icons } from '../../icons/Icons'; 
-import { fileSystem } from '../../../data/index.js'
+import { useState, useRef, useEffect } from 'react';
+import { Icons } from '../../icons/Icons';
+import { MobileNavigation } from './MobileNavigation';
 import './ActivityBar.css';
 
-export const ActivityBar = ({ 
-    activeSidebar, sidebarVisible, handleSidebarClick, 
-    isChatOpen, setIsChatOpen, isBotActive, openFile, closeAllFiles 
+export const ActivityBar = ({
+    activeFile, tabCount, activeSidebar, sidebarVisible, handleSidebarClick,
+    isChatOpen, setIsChatOpen, isBotActive, openFile, closeAllFiles
 }) => {
-    const [openMenu, setOpenMenu] = useState(null);
-    const [isMobile, setIsMobile] = useState(window.innerWidth <= 1000);
-    const menuRef = useRef(null);
-
-    // Track window size to toggle mobile behavior
+    const [menu,setMenu] = useState(null);
+    const bar = useRef(null);
+    const toggle = name => setMenu(menu === name ? null : name);
+    const select = file => {
+        setMenu(null);
+        setIsChatOpen(false);
+        openFile(file);
+    };
     useEffect(() => {
-        const handleResize = () => setIsMobile(window.innerWidth <= 1000);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
-
-    // Close menus if clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setOpenMenu(null);
-            }
+        if (!menu) return;
+        const dismiss = e => {
+            if (e.key === 'Escape' || !bar.current?.contains(e.target)) setMenu(null);
         };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
+        document.addEventListener('pointerdown',dismiss);
+        document.addEventListener('keydown',dismiss);
+        return () => {
+            document.removeEventListener('pointerdown',dismiss);
+            document.removeEventListener('keydown',dismiss);
+        };
+    }, [menu]);
 
-    return (
-        <div className="activity-bar" ref={menuRef}>
-            
-            {/* --- 1. FILES ICON (With Mobile Popup) --- */}
-            <div style={{ position: 'relative' }}>
-                <div 
-                    className={`activity-icon ${activeSidebar === 'explorer' && sidebarVisible ? 'active' : ''}`} 
-                    onClick={() => {
-                        if (isMobile) setOpenMenu(openMenu === 'files' ? null : 'files');
-                        else handleSidebarClick('explorer');
-                    }}
-                >
-                    <Icons.Files />
-                </div>
-                
-                {/* Mobile Files Popup Chat Bubble */}
-                {isMobile && openMenu === 'files' && (
-                    <div className="activity-popup mobile-bubble menu-files">
-                        <div className="activity-popup-item disabled" style={{ fontSize: '11px', textAlign: 'center' }}>EXPLORER</div>
-                        <div className="activity-popup-separator"></div>
-                        
-                        {/* --- ADD THE FILTER HERE --- */}
-                        {fileSystem
-                            .filter(file => file.name !== 'experiences.json (Working Tree)' && file.name !== 'Extension: Cad Copilot')
-                            .map(file => (
-                                <div key={file.name} className="activity-popup-item" onClick={() => { openFile(file.name); setOpenMenu(null); }}>
-                                    {file.name}
-                                </div>
-                            ))
-                        }
-                        
-                    </div>
-                )}
+    const socials = <>
+        <a href="https://www.linkedin.com/in/muhdarshad50/" target="_blank" rel="noreferrer">LinkedIn Profile</a>
+        <a href="https://github.com/MuhdArshadd" target="_blank" rel="noreferrer">GitHub</a>
+    </>;
+    const chat = () => {setIsChatOpen(!isChatOpen); setMenu(null)};
+    const panel = name => ({className:'activity-icon'+(activeSidebar===name && sidebarVisible?' active':''),
+        onClick:()=>{setMenu(null);handleSidebarClick(name)}});
+    return <div ref={bar} className="workspace-navigation">
+        <nav className="activity-bar" aria-label="Editor tools">
+            <button {...panel('explorer')} aria-label="Explorer"><Icons.Files/></button>
+            <button {...panel('git')} aria-label="Source control">
+                <span className="notification-wrapper"><Icons.Git/><span className="notification-badge">1</span></span>
+            </button>
+            {isBotActive && <button aria-label="Cad Copilot" aria-expanded={isChatOpen} className={'activity-icon bot-pill'+(isChatOpen?' active':'')} onClick={chat}>
+                <Icons.Bot/><span className="bot-pill-text">Cad Copilot</span>
+            </button>}
+            <button {...panel('extensions')} aria-label="Extensions"><Icons.Extensions/></button>
+            <div className="activity-spacer"/>
+            <div className="rail-menu">
+                <button className="activity-icon" aria-label="Account" aria-expanded={menu==='account'} onClick={()=>toggle('account')}><Icons.Account/></button>
+                {menu==='account' && <div className="activity-popup menu-account"><small>Signed in as Muhammad Arshad</small>{socials}</div>}
             </div>
-            
-            {/* --- 2. GIT ICON --- */}
-            <div 
-                className={`activity-icon ${activeSidebar === 'git' ? 'active' : ''}`} 
-                onClick={() => {
-                    if (isMobile) {
-                        openFile('experiences.json (Working Tree)');
-                        setOpenMenu(null);
-                    } else {
-                        handleSidebarClick('git');
-                    }
-                }}
-            >
-                <div className="notification-wrapper">
-                    <Icons.Git />
-                    <div className="notification-badge">1</div>
-                </div>
+            <div className="rail-menu">
+                <button className="activity-icon" aria-label="Settings" aria-expanded={menu==='settings'} onClick={()=>toggle('settings')}><Icons.Settings/></button>
+                {menu==='settings' && <div className="activity-popup menu-settings">
+                    <button onClick={()=>{window.dispatchEvent(new CustomEvent('open-command-palette'));setMenu(null)}}>Command Palette…</button>
+                    <button onClick={()=>select('contact.css')}>Restart to Hire Arshad (1)</button>
+                </div>}
             </div>
-
-            {/* --- 3. THE "CAD COPILOT" PILL --- */}
-            {isBotActive && (
-                <div 
-                    className={`activity-icon bot-pill ${isChatOpen ? 'active' : ''}`} 
-                    onClick={() => {
-                        setIsChatOpen(!isChatOpen);
-                        setOpenMenu(null); // <--- Forces the files menu to close when you click the bot!
-                    }}
-                >
-                    <Icons.Bot />
-                    <span className="bot-pill-text">Cad Copilot</span>
-                </div>
-            )}
-
-            {/* --- 4. EXTENSIONS ICON --- */}
-            <div 
-                className={`activity-icon ${activeSidebar === 'extensions' && sidebarVisible ? 'active' : ''}`} 
-                onClick={() => {
-                    if (isMobile) {
-                        openFile('Extension: Cad Copilot'); // Change this to whatever file you want Extensions to open!
-                        setOpenMenu(null);
-                    } else {
-                        handleSidebarClick('extensions');
-                    }
-                }}
-            >
-                <Icons.Extensions />
-            </div>
-
-            {/* Spacer (Pushes items down on Desktop, ignored on mobile flex-row) */}
-            <div className="activity-spacer"></div>
-
-            {/* --- 5. ACCOUNT MENU --- */}
-            <div style={{ position: 'relative' }}>
-                <div 
-                    className={`activity-icon ${openMenu === 'account' ? 'active' : ''}`} 
-                    onClick={() => setOpenMenu(openMenu === 'account' ? null : 'account')}
-                >
-                    <Icons.Account />
-                </div>
-                {openMenu === 'account' && (
-                    <div className={`activity-popup menu-account ${isMobile ? 'mobile-bubble' : ''}`}>
-                        <div className="activity-popup-item disabled">Signed in as Muhammad Arshad</div>
-                        <div className="activity-popup-separator"></div>
-                        <div className="activity-popup-item" onClick={() => { window.open('https://www.linkedin.com/in/muhdarshad50/', '_blank'); setOpenMenu(null); }}>LinkedIn Profile</div>
-                        <div className="activity-popup-item" onClick={() => { window.open('https://github.com/MuhdArshadd', '_blank'); setOpenMenu(null); }}>GitHub</div>
-                        <div className="activity-popup-separator"></div>
-                    </div>
-                )}
-            </div>
-
-            {/* --- 6. SETTINGS (Hidden on Mobile) --- */}
-            <div className="settings-wrapper" style={{ position: 'relative' }}>
-                <div 
-                    className={`activity-icon ${openMenu === 'settings' ? 'active' : ''}`} 
-                    onClick={() => setOpenMenu(openMenu === 'settings' ? null : 'settings')}
-                >
-                    <div className="notification-wrapper">
-                        <Icons.Settings />
-                        <div className="notification-dot"></div>
-                    </div>
-                </div>
-                {openMenu === 'settings' && !isMobile && (
-                    <div className="activity-popup menu-settings">
-                    {/* ADDED hide-with-palette TO THE ITEM */}
-                    <div className="activity-popup-item hide-with-palette" onClick={() => { window.dispatchEvent(new CustomEvent('open-command-palette')); setOpenMenu(null); }}>
-                        <span>Command Palette...</span> <span className="popup-shortcut">Ctrl+Shift+P</span>
-                    </div>
-                        {/* ADDED hide-with-palette TO THE SEPARATOR SO WE DON'T GET A WEIRD GAP */}
-                    <div className="activity-popup-separator hide-with-palette"></div>
-                         <div className="activity-popup-item highlight" onClick={() => { openFile('contact.css'); setOpenMenu(null); }}>
-                            Restart to Hire Arshad (1)
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* --- 7. MOBILE TRIPLE DOT (Clear Tabs) --- */}
-            {isMobile && (
-                <div style={{ position: 'relative' }}>
-                    <div 
-                        className={`activity-icon ${openMenu === 'more' ? 'active' : ''}`} 
-                        onClick={() => setOpenMenu(openMenu === 'more' ? null : 'more')}
-                        style={{ fontSize: '18px', fontWeight: 'bold' }}
-                    >
-                        &#8942; {/* Vertical Triple Dot Character */}
-                    </div>
-                    {openMenu === 'more' && (
-                        <div className="activity-popup mobile-bubble more-bubble">
-                            <div className="activity-popup-item" onClick={() => { if(closeAllFiles) closeAllFiles(); setOpenMenu(null); }}>
-                                Clear All Tabs
-                            </div>
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
-    );
+        </nav>
+        <MobileNavigation activeFile={activeFile} tabCount={tabCount} select={select}
+            isBotActive={isBotActive} isChatOpen={isChatOpen} chat={chat}
+            clearTabs={() => {
+                setIsChatOpen(false);
+                closeAllFiles();
+            }}
+        />
+    </div>;
 };

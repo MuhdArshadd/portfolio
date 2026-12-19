@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { FiAward, FiFlag } from 'react-icons/fi';
 import { Icons } from "../../components/icons/Icons";
 import { portfolioData } from "../../data";
 import "./AboutView.css";
@@ -13,7 +14,7 @@ export const AboutView = ({ openFile }) => {
     <div className="about-container animate-view">
       {/* Top Header */}
       <div className="about-header-comment">
-        <span style={{ color: "#6a9955" }}>
+        <span style={{ color: "var(--mint)" }}>
           // about.html - Muhammad Arshad
         </span>
       </div>
@@ -21,7 +22,7 @@ export const AboutView = ({ openFile }) => {
       <h1 className="about-title">About Me</h1>
 
       <div className="about-subtitle">
-        <span style={{ color: "#6a9955" }}>
+        <span style={{ color: "var(--mint)" }}>
           // software development foundation · quality engineering specialization
         </span>
       </div>
@@ -117,12 +118,21 @@ export const AboutView = ({ openFile }) => {
         <div className="recognition-grid">
           {portfolioData.selectedRecognition.map((recognition) => (
             <article className="recognition-card" key={recognition.id}>
-              <div className="recognition-category">{recognition.category}</div>
+              <div className="recognition-category">
+                {recognition.id === 'heartcare-innovation-awards' ? <FiAward /> : <FiFlag />}
+                {recognition.category}
+              </div>
               <h3>{recognition.title}</h3>
               <ul>
-                {recognition.results.map((result) => (
-                  <li key={result}>{result}</li>
-                ))}
+                {recognition.results.map((result) => {
+                  const [placement, event] = result.split(" — ").map(part => part.trim());
+                  return (
+                    <li key={result}>
+                      <strong>{placement}</strong>
+                      <span>{event}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </article>
           ))}

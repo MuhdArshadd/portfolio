@@ -142,11 +142,11 @@ export const GitPanel = ({ openFile }) => {
                         </div>
 
                         <div style={{ marginTop: '4px' }}>
-                            <div className="git-file-item" onClick={() => openFile('experiences.json (Working Tree)')}>
+                            <button className="git-file-item" onClick={() => openFile('experiences.json (Working Tree)')}>
                                 <Icons.JsonIcon />
                                 <span style={{ flex: 1 }}>experiences.json</span>
                                 <span className="git-file-status">M</span>
-                            </div>
+                            </button>
                         </div>
                     </div>
                 )}

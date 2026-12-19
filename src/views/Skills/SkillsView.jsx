@@ -1,6 +1,6 @@
 import React from 'react';
 import { techSkillsData } from '../../data/index.js';
-import { SkillBadge } from '../../components/skills/SkillBadge.jsx';
+import { GroupedSkillBadges } from '../../components/skills/SkillBadge.jsx';
 import './SkillsView.css';
 
 export const SkillsView = () => {
@@ -24,11 +24,8 @@ export const SkillsView = () => {
           <div key={category.id} className="skill-card">
             <h3 className="skill-category-title" style={{ borderBottomColor: `${category.accent}66` }}>{category.title}</h3>
             <p className="skill-category-description">{category.description}</p>
-            <div className="skill-tag-list">
-              {category.skills.map((skill) => (
-                <SkillBadge key={skill} className="skill-capability" name={skill} style={{ borderColor: `${category.accent}55` }} />
-              ))}
-            </div>
+            <GroupedSkillBadges skills={category.skills} className="skill-capability"
+              style={{ borderColor: category.accent + '55' }} />
           </div>
         ))}
       </div>
@@ -70,9 +67,7 @@ export const SkillsView = () => {
       {/* Also Familiar With */}
       <h3 className="section-heading">ALSO FAMILIAR WITH</h3>
       <div className="familiar-card">
-        {techSkillsData.alsoFamiliar.map((item) => (
-          <SkillBadge key={item} className="familiar-tag" name={item} />
-        ))}
+        <GroupedSkillBadges skills={techSkillsData.alsoFamiliar} className="familiar-tag" />
       </div>
       
     </div>

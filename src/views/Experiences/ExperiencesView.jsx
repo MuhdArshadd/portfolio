@@ -10,7 +10,7 @@ export const ExperiencesView = () => {
             
             {/* Header Section */}
             <div className="exp-header-comment">
-                <span style={{ color: '#6a9955' }}>// experiences.json - professional experience, activities & recognition</span>
+                <span style={{ color: 'var(--mint)' }}>// experiences.json - professional experience, activities & recognition</span>
             </div>
             
             <h1 className="exp-title">Experiences</h1>

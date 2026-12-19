@@ -221,15 +221,15 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
         <div className="title-bar" style={{ position: 'relative' }}>
             
             {/* --- LEFT MENU ITEMS --- */}
-            <div className="title-bar-left" ref={menuBarRef} style={{ display: 'flex', position: 'relative' }}>
+            <div className="title-bar-left" ref={menuBarRef} onKeyDown={e=>{if(e.key==='Escape')setActiveMenu(null)}} style={{ display: 'flex', position: 'relative' }}>
                 {['File', 'Edit', 'View', 'Go', 'Run', 'Terminal', 'Help'].map((menuName) => (
                     <div key={menuName} style={{ position: 'relative' }}>
-                        <span 
+                        <button
                             className={`title-menu-item ${activeMenu === menuName ? 'active' : ''}`}
                             onClick={() => { if (menuItems[menuName]) setActiveMenu(activeMenu === menuName ? null : menuName); }}
                         >
                             {menuName}
-                        </span>
+                        </button>
                         
                         {/* Dropdown Box */}
                         {activeMenu === menuName && menuItems[menuName] && (
@@ -238,10 +238,10 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
                                     if (item.divider) return <div key={idx} className="title-dropdown-divider" />;
                                     return (
                                         // UPDATE THIS LINE TO INJECT THE CLASS:
-                                        <div key={idx} className={`title-dropdown-item ${item.className || ''}`} onClick={item.action}>
+                                        <button key={idx} className={`title-dropdown-item ${item.className || ''}`} onClick={item.action}>
                                             <span>{item.label}</span>
                                             {item.shortcut && <span className="title-shortcut">{item.shortcut}</span>}
-                                        </div>
+                                        </button>
                                     );
                                 })}
                             </div>
@@ -251,16 +251,18 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
             </div>
             
             {/* --- CENTER SEARCH/COMMAND PALETTE BUTTON --- */}
-            <div className="command-palette-btn" onClick={() => setIsPaletteOpen(true)}>
-                Muhammad Arshad's Portfolio
-            </div>
+            <button className="command-palette-btn" onClick={() => setIsPaletteOpen(true)}>
+                Search portfolio <kbd>Ctrl P</kbd>
+            </button>
 
             {/* --- COMMAND PALETTE MODAL --- */}
             {isPaletteOpen && (
-                <div ref={paletteRef} className="command-palette-modal">
+                <div onKeyDown={e=>{if(e.key === 'Escape') {setIsPaletteOpen(false);setSearchQuery('');document.querySelector('.command-palette-btn')?.focus()}}} ref={paletteRef} className="command-palette-modal">
                     <div style={{ padding: '5px' }}>
                         <input 
-                            ref={inputRef} type="text" placeholder="Search files by name..."
+                            ref={inputRef} aria-label="Search files" onKeyDown={e=>{
+                                if(e.key === 'Enter' && filteredFiles.length) handleFileSelect(filteredFiles[0].name);
+                            }} type="text" placeholder="Search files by name..."
                             value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                             className="command-palette-input"
                         />
@@ -275,13 +277,13 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
                         </div>
                         
                         {filteredFiles.length > 0 ? filteredFiles.map((file, idx) => (
-                            <div key={idx} onClick={() => handleFileSelect(file.name)} className="command-palette-result">
+                            <button key={idx} onClick={() => handleFileSelect(file.name)} className="command-palette-result">
                                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                                     <span style={{ display: 'flex', alignItems: 'center' }}>{getFileIcon(file.type)}</span>
                                     <span>{file.name}</span>
                                     <span style={{ fontSize: '11px', color: '#858585', marginLeft: '8px' }}>PORTFOLIO</span>
                                 </div>
-                            </div>
+                            </button>
                         )) : (
                             <div style={{ padding: '8px 15px', color: '#858585', fontSize: '12px' }}>No matching results</div>
                         )}
@@ -294,9 +296,9 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
                 {popup.visible && (
                     <div className="window-popup">{popup.text}</div>
                 )}
-                <div className="window-btn" onClick={handleMinimize} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="5" width="10" height="2" /></svg></div>
-                <div className="window-btn" onClick={handleMaximize} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1"><rect x="1.5" y="1.5" width="9" height="9" /></svg></div>
-                <div className="window-btn" onClick={handleClose} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="2" y1="2" x2="10" y2="10" /><line x1="10" y1="2" x2="2" y2="10" /></svg></div>
+                <button className="window-btn" aria-label="Minimize window" onClick={handleMinimize} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="1" y="5" width="10" height="2" /></svg></button>
+                <button className="window-btn" aria-label="Maximize window" onClick={handleMaximize} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1"><rect x="1.5" y="1.5" width="9" height="9" /></svg></button>
+                <button className="window-btn" aria-label="Close window" onClick={handleClose} style={{ width: '46px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="2" y1="2" x2="10" y2="10" /><line x1="10" y1="2" x2="2" y2="10" /></svg></button>
             </div>
         </div>
     );

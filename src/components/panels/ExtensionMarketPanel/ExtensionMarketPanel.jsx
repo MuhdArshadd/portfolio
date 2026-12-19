@@ -40,8 +40,7 @@ export const ExtensionsPanel = ({ openFile }) => {
                             const IconComponent = Icons[ext.iconName] || Icons.Extensions; 
                             
                             return (
-                                <div 
-                                    key={ext.id}
+                                <button key={ext.id}
                                     onClick={() => openFile('Extension: Cad Copilot')}
                                     className="extension-card"
                                 >
@@ -58,7 +57,7 @@ export const ExtensionsPanel = ({ openFile }) => {
                                             {ext.installed ? 'Installed' : ext.author}
                                         </span>
                                     </div>
-                                </div>
+                                </button>
                             );
                         })
                     ) : (

@@ -26,6 +26,7 @@ function App() {
     useEffect(() => {
         if (editorContentRef.current) {
             editorContentRef.current.scrollTop = 0;
+            document.querySelector('.tab.active')?.scrollIntoView({block:'nearest',inline:'nearest'});
         }
     }, [activeFile]);
 
@@ -99,6 +100,7 @@ function App() {
     return (
         <div className="vscode-container">
             
+            <a href="#editor" className="skip-editor">Skip to editor</a>
             <TitleBar 
                 openFile={openFile}
                 closeFile={closeFile} 
@@ -109,7 +111,7 @@ function App() {
 
             <div className="main-layout">
                 
-                <ActivityBar 
+                <ActivityBar activeFile={activeFile} tabCount={openFiles.length}
                     activeSidebar={activeSidebar} 
                     sidebarVisible={sidebarVisible} 
                     handleSidebarClick={handleSidebarClick}
@@ -134,9 +136,9 @@ function App() {
 
                         <div className="tabs">
                             {openFiles.map(file => (
-                                <div key={file} className={`tab ${activeFile === file ? 'active' : ''}`} onClick={() => activateFile(file)}>
-                                    {getFileIcon(file)}<span className="tab-text">{file}</span>
-                                    <span className="tab-close" onClick={(e) => closeFile(file, e)}><Icons.Close /></span>
+                                <div key={file} className={`tab ${activeFile === file ? 'active' : ''}`}>
+                                    <button className="file-switch" aria-current={activeFile === file ? 'page' : undefined} onClick={() => activateFile(file)}>{getFileIcon(file)}<span className="tab-text">{file}</span></button>
+                                    <button aria-label={'Close ' + file} className="tab-close" onClick={(e) => closeFile(file, e)}><Icons.Close /></button>
                                 </div>
                             ))}
                         </div>
@@ -147,7 +149,7 @@ function App() {
                             <span className="breadcrumb-item">{activeFile}</span>
                         </div>
                         
-                        <div ref={editorContentRef} className="editor-content" style={{ flex: 1, overflowY: 'auto' }}>
+                        <div ref={editorContentRef} tabIndex={-1} id="editor" className="editor-content" style={{ flex: 1, overflowY: 'auto' }}>
                             <FileContent activeFile={activeFile} setBotActive={setBotActive} openFile={openFile} closeFile={closeFile}/>
                         </div>
                     </div>                
@@ -184,7 +186,7 @@ function App() {
             
             </div>
 
-            <StatusBar />   
+            <StatusBar activeFile={activeFile} />
             <Analytics />         
         </div>
     );
