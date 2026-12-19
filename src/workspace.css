@@ -232,6 +232,18 @@ button.extension-card {text-align:left;width:100%}
     border-color: #8c9ab3;
     color: #fff;
 }
+.editor-content .project-card .project-link.gitlab,
+.project-dialog .modal-link.gitlab {
+    background: #9c4016;
+    border-color: #d77440;
+    color: #fff;
+}
+.editor-content .project-card .project-link.gitlab:hover,
+.project-dialog .modal-link.gitlab:hover {
+    background: #b54b18;
+    border-color: #ff9e6a;
+    color: #fff;
+}
 .editor-content .project-card .project-link.website,
 .project-dialog .modal-link.website {
     background: #24559e;
