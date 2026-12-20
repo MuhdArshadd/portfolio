@@ -114,6 +114,10 @@ const ProjectModal = ({ project, onClose }) => {
       aria-labelledby="project-modal-title" onClick={e => { if (e.target === e.currentTarget) dismiss() }}>
       <div className="modal-content">
 
+        <div className="modal-close-position">
+          <button className="modal-close" onClick={dismiss} aria-label="Close project details">×</button>
+        </div>
+
         <div className="modal-header">
           <div className="modal-categories">
             {project.categories.map((cat, idx) => (
@@ -123,7 +127,6 @@ const ProjectModal = ({ project, onClose }) => {
               </span>
             ))}
           </div>
-          <button className="modal-close" onClick={dismiss} aria-label="Close project details">×</button>
         </div>
 
         <h2 className="modal-title" id="project-modal-title">{project.title}</h2>

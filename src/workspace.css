@@ -165,7 +165,22 @@ button.explorer-file-item,button.explorer-folder-header,button.title-dropdown-it
 .project-dialog::backdrop {background:#070712c9}
 .project-dialog .modal-content {font:16px/1.6 var(--sans);overflow-y:auto;max-height:92dvh}
 .project-dialog .modal-body {overflow:visible;flex:none}
-.project-dialog .modal-close {min-width:44px;min-height:44px}
+.project-dialog .modal-close-position {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    align-self: flex-end;
+    flex: none;
+    height: 0;
+    pointer-events: none;
+}
+.project-dialog .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+    background: #191c2e;
+    color: var(--paper);
+}
 .project-dialog .modal-title {font:680 clamp(22px,3vw,32px)/1.2 var(--sans)}
 .project-dialog :is(.modal-text,.modal-list-item) {font:16px/1.6 var(--sans);color:#ced0df}
 .project-dialog .modal-link {min-height:44px}
@@ -183,7 +198,10 @@ button.explorer-file-item,button.explorer-folder-header,button.title-dropdown-it
 }
 
 .project-dialog .modal-header {
-    position:sticky;top:0;z-index:2;background:#191c2e;flex:none;align-items:center;
+    flex: none;
+    align-items: center;
+    min-height: 44px;
+    padding-inline-end: 56px;
 }
 .project-dialog .modal-footer {flex:none}
 .project-dialog .modal-link {color:var(--paper);border-color:#656879}
