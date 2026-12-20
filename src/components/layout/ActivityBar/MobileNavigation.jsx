@@ -24,13 +24,6 @@ const shortcuts = [
 ];
 const extension = 'Extension: Cad Copilot';
 
-const guideKey = 'portfolio.mobileGuide.v1';
-
-function guideSeen() {
-    try { return localStorage.getItem(guideKey) === 'done'; }
-    catch { return false; }
-}
-
 function showGuide(node) {
     node.showModal();
     node.querySelector('h2').focus();
@@ -38,13 +31,14 @@ function showGuide(node) {
 
 function NavigationGuide({ guide, openSheet }) {
     const [second, setSecond] = useState(false);
+    const dismissed = useRef(false);
 
     useEffect(() => {
         const mobile = matchMedia('(max-width: 1000px)');
         const node = guide.current;
         function sync() {
             if (!mobile.matches) node.close();
-            else if (!guideSeen() && !document.querySelector('dialog[open]')) showGuide(node);
+            else if (!dismissed.current && !document.querySelector('dialog[open]')) showGuide(node);
         }
         sync();
         mobile.addEventListener('change', sync);
@@ -52,8 +46,7 @@ function NavigationGuide({ guide, openSheet }) {
     }, [guide]);
 
     function finish(destination) {
-        try { localStorage.setItem(guideKey, 'done'); }
-        catch { /* Navigation still works if storage is blocked. */ }
+        dismissed.current = true;
         guide.current.close();
         if (destination) openSheet(destination);
     }
