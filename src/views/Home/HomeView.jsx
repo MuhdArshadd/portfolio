@@ -50,10 +50,11 @@ function City() {
 }
 
 const descriptions = [
+    'I build and test software that solves practical problems.',
     'I automate API and UI tests.',
     'I trace defects across the stack.',
     'I build APIs and mobile apps.',
-    'I use AI to explore edge cases.',
+    'I use AI to explore new technologies and prototype ideas.',
 ];
 
 function TypedDescription() {
@@ -107,7 +108,7 @@ export const HomeView = ({ openFile }) => (
                     <h1>Muhammad<br />Arshad</h1>
                     <img src="/profile.jpg" alt="Muhammad Arshad" width="140" height="140" />
                 </div>
-                <h2><span aria-hidden="true">&gt; </span>QA Automation Engineer</h2>
+                <h2><span aria-hidden="true">&gt; </span>Software Engineer{' '}<wbr />| Development &amp; Test Automation</h2>
                 <TypedDescription />
                 <p className="intro-bio">
                     I specialize in software and firmware testing, with a focus on <strong>test automation</strong> for
