@@ -53,7 +53,15 @@ function App() {
 
     // --- HELPER FUNCTIONS ---
     const toggleFolder = (folder) => setExpandedFolders(prev => prev.includes(folder) ? prev.filter(f => f !== folder) : [...prev, folder]);
-    const activateFile = (filename) => setActiveFile(filename);
+    const activateFile = (filename) => {
+        setActiveFile(filename);
+        if (testPage(filename)) {
+            setActiveSidebar('testing');
+            setSidebarVisible(true);
+        } else if (activeSidebar === 'testing') {
+            setActiveSidebar('explorer');
+        }
+    };
     const openFile = (filename) => {
         setOpenFiles((currentFiles) => currentFiles.includes(filename) ? currentFiles : [...currentFiles, filename]);
         activateFile(filename);
@@ -85,11 +93,11 @@ function App() {
         const newOpenFiles = openFiles.filter(f => f !== targetFile);
         if (newOpenFiles.length === 0) { 
             setOpenFiles(['home.jsx']); 
-            setActiveFile('home.jsx'); 
+            activateFile('home.jsx');
         } else { 
             setOpenFiles(newOpenFiles); 
             if (activeFile === targetFile) {
-                setActiveFile(newOpenFiles[newOpenFiles.length - 1]); 
+                activateFile(newOpenFiles[newOpenFiles.length - 1]);
             }
         }
     };
@@ -109,7 +117,7 @@ function App() {
     const closeAllFiles = () => {
         setTestChoices({});
         setOpenFiles(['home.jsx']);
-        setActiveFile('home.jsx');
+        activateFile('home.jsx');
     };
     const toggleSidebar = () => {
         setSidebarVisible(!sidebarVisible);
