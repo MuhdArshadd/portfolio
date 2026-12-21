@@ -88,7 +88,7 @@
 }
 .intro-facts div:last-child dd { color: var(--mint); }
 .intro-actions svg {font-size:18px}
-.intro-actions {gap:12px;flex-wrap:wrap}
+.intro-actions {container:home-actions / inline-size;gap:clamp(6px,2%,12px);flex-wrap:wrap}
 .intro-actions button {
     padding:0 19px;height:46px;border:1px solid #555467;background:var(--bg-sidebar);
     border-radius:6px;font-size:15px;font-weight:600;transition:background .18s,border-color .18s;
@@ -96,6 +96,8 @@
 .intro-actions button:first-child {background:var(--peach);color:#231522;border-color:transparent}
 .intro-actions button:hover {border-color:var(--peach)}
 .intro-actions button:first-child:hover {background:#ffd0aa}
+.intro-actions .intro-lab {background:#142c30;border-color:#377d6b;color:var(--mint)}
+.intro-actions .intro-lab:hover {background:#1c403e;border-color:var(--mint)}
 .intro-links {column-gap:18px;row-gap:0;flex-wrap:wrap;margin-top:8px;color:#c8c8d8;font:14px var(--mono)}
 .intro-links a {min-height:44px}
 .intro-links svg {font-size:18px}
@@ -124,7 +126,6 @@
 }
 @container (max-width:940px) {
     .intro-meta {font-size:12px;gap:5px}
-    .intro-actions button {font-size:14px;padding:0 13px}
     .intro-copy {padding-left:4%}
     .intro-identity {gap:2cqw}
     .intro-facts dt {font-size:12px}
@@ -138,7 +139,6 @@
     .intro-identity {justify-content:space-between;margin:26px 0 24px}
     .intro-copy h1 {font-size:min(11.5cqw,69px)}
     .intro-identity img {width:min(23cqw,130px)}
-    .intro-actions {gap:12px}
     .intro-typing {margin-top:14px}
     .intro-links {margin-top:18px;column-gap:24px}
     .intro-bio {margin:26px 0 28px;line-height:1.75}
@@ -148,8 +148,17 @@
     .intro-facts dt {padding-inline:3px; font-size:clamp(11px,3cqw,13px)}
 }
 @container (max-width:360px) {
-    .intro-actions button {font-size:13px;padding:0 9px;gap:6px}
     .intro-meta {font-size:11px}
+}
+@container home-actions (max-width:510px) {
+    .intro-actions button {font-size:14px;padding:0 12px;gap:7px}
+}
+@container home-actions (max-width:440px) {
+    .intro-actions svg {order:-1}
+    .intro-actions button {
+        flex:1;flex-direction:column;justify-content:center;gap:5px;
+        height:64px;padding:0 2px;font-size:clamp(12px,4cqw,14px);
+    }
 }
 @media (max-height:810px) {
     @container (min-width:691px) {

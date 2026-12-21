@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiArrowRight, FiMail, FiMapPin } from 'react-icons/fi';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
+import { LuFlaskConical } from 'react-icons/lu';
+import { testFiles } from '../../testing/files';
 import { paintSkyline } from './skyline';
 import './HomeView.css';
 import '../index.css';
@@ -122,6 +124,9 @@ export const HomeView = ({ openFile }) => (
                 </dl>
                 <div className="intro-actions">
                     <button onClick={() => openFile('projects.js')}>View projects <FiArrowRight /></button>
+                    <button className="intro-lab" onClick={() => openFile(testFiles.overview)}>
+                        <LuFlaskConical aria-hidden="true" /> Testing Lab
+                    </button>
                     <button onClick={() => openFile('contact.css')}><FiMail /> Get in touch</button>
                 </div>
                 <div className="intro-links">
