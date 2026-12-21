@@ -7,7 +7,13 @@ import { ActivityBar } from './components/layout/ActivityBar/ActivityBar.jsx';
 import { StatusBar } from './components/layout/StatusBar/StatusBar.jsx';
 import { FileContent } from './components/layout/FileContent/FileContent.jsx';
 import { GitPanel, ExtensionsPanel, ChatPanel, ExplorerPanel, TerminalPanel } from './components/panels/index.js';
+import { LuFlaskConical } from 'react-icons/lu';
+import { testFiles, testPage } from './testing/files';
 import './index.css';
+import './testing/explorer.css';
+
+const TestExplorer = React.lazy(() => import('./testing/TestExplorer'));
+const TestingLab = React.lazy(() => import('./testing/TestingLab'));
 
 function App() {
     // --- STATE ---
@@ -22,6 +28,21 @@ function App() {
     const [terminalHeight, setTerminalHeight] = useState(250);
     const isDraggingRef = useRef(false);
     const editorContentRef = useRef(null);
+    const [testChoices, setTestChoices] = useState({});
+    const [mobileTests, setMobileTests] = useState(false);
+    const testDialog = useRef(null);
+    const activeTest = testPage(activeFile);
+    const labOpen = openFiles.some(testPage);
+
+    useEffect(() => {
+        if (!mobileTests) return;
+        const dialog = testDialog.current;
+        const desktop = matchMedia('(min-width: 1001px)');
+        const closeOnDesktop = () => { if (desktop.matches) dialog.close(); };
+        dialog.showModal();
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, [mobileTests]);
 
     useEffect(() => {
         if (editorContentRef.current) {
@@ -37,9 +58,30 @@ function App() {
         setOpenFiles((currentFiles) => currentFiles.includes(filename) ? currentFiles : [...currentFiles, filename]);
         activateFile(filename);
     };
+    const pickTest = (id, test) => setTestChoices(previous => ({ ...previous, [id]: test }));
+    const openTest = (id, test, record) => {
+        testDialog.current?.close();
+        setIsChatOpen(false);
+        setTestChoices(previous => ({
+            ...previous,
+            [id]: test || previous[id],
+            record: id === 'runs' ? record : previous.record,
+        }));
+        openFile(testFiles[id]);
+        editorContentRef.current?.scrollTo(0, 0);
+    };
     const closeFile = (filenameToClose, e) => {
         if (e) e.stopPropagation();
         const targetFile = filenameToClose || activeFile;
+        const closedTest = testPage(targetFile);
+        if (closedTest) {
+            setTestChoices(previous => {
+                const updated = { ...previous };
+                delete updated[closedTest];
+                if (closedTest === 'runs') delete updated.record;
+                return updated;
+            });
+        }
         const newOpenFiles = openFiles.filter(f => f !== targetFile);
         if (newOpenFiles.length === 0) { 
             setOpenFiles(['home.jsx']); 
@@ -51,7 +93,12 @@ function App() {
             }
         }
     };
-    const getFileIcon = (filename) => { const file = fileSystem.find(f => f.name === filename); const IconComponent = Icons[file?.icon || 'ExtensionTabIcon']; return <IconComponent />; };
+    const getFileIcon = filename => {
+        if (testPage(filename)) return <LuFlaskConical size={16} color="var(--mint)"/>;
+        const file = fileSystem.find(f => f.name === filename);
+        const IconComponent = Icons[file?.icon || 'ExtensionTabIcon'];
+        return <IconComponent/>;
+    };
     const handleSidebarClick = (panel) => {
         if (activeSidebar === panel) setSidebarVisible(!sidebarVisible);
         else {
@@ -60,7 +107,7 @@ function App() {
         }
     };
     const closeAllFiles = () => {
-        // Keeps only home.jsx open
+        setTestChoices({});
         setOpenFiles(['home.jsx']);
         setActiveFile('home.jsx');
     };
@@ -96,13 +143,24 @@ function App() {
     };
     
     
+    const testExplorer = (
+        <React.Suspense fallback={<p>Loading tests…</p>}>
+            <TestExplorer activeFile={activeFile} openTest={openTest} choices={testChoices}/>
+        </React.Suspense>
+    );
+
     // --- MAIN RENDER ---
     return (
         <div className="vscode-container">
             
             <a href="#editor" className="skip-editor">Skip to editor</a>
-            <TitleBar 
-                openFile={openFile}
+            <TitleBar
+                getFileIcon={getFileIcon}
+                openFile={name => {
+                    const id = testPage(name);
+                    if (id) openTest(id);
+                    else openFile(name);
+                }}
                 closeFile={closeFile} 
                 closeAllFiles={closeAllFiles} 
                 toggleSidebar={toggleSidebar}
@@ -111,7 +169,7 @@ function App() {
 
             <div className="main-layout">
                 
-                <ActivityBar activeFile={activeFile} tabCount={openFiles.length}
+                <ActivityBar openTest={openTest} activeFile={activeFile} tabCount={openFiles.length}
                     activeSidebar={activeSidebar} 
                     sidebarVisible={sidebarVisible} 
                     handleSidebarClick={handleSidebarClick}
@@ -124,6 +182,12 @@ function App() {
 
                 {/* Left Sidebars */}
                 {sidebarVisible && (
+                    activeSidebar === 'testing' ? (
+                        <aside className="sidebar test-sidebar" aria-label="Testing">
+                            <div className="sidebar-header">Testing</div>
+                            {testExplorer}
+                        </aside>
+                    ) :
                     activeSidebar === 'git' ? <GitPanel openFile={openFile} /> :
                     activeSidebar === 'extensions' ? <ExtensionsPanel openFile={openFile} /> :
                     <ExplorerPanel expandedFolders={expandedFolders} toggleFolder={toggleFolder} activeFile={activeFile} openFile={openFile} getFileIcon={getFileIcon} />
@@ -134,7 +198,13 @@ function App() {
                     {/* Editor Area (Added flex: 1 so it pushes the terminal down) */}
                     <div className="editor-area" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
 
-                        <div className="tabs">
+                        <div className="editor-tab-row">
+                          <button className={'mobile-testing' + (activeTest ? ' current' : '')}
+                              aria-label="Testing" title="Testing" aria-haspopup="dialog"
+                              aria-expanded={mobileTests} onClick={() => setMobileTests(true)}>
+                              <LuFlaskConical size={21}/>
+                          </button>
+                          <div className="tabs">
                             {openFiles.map(file => (
                                 <div key={file} className={`tab ${activeFile === file ? 'active' : ''}`}>
                                     <button className="file-switch" aria-current={activeFile === file ? 'page' : undefined} onClick={() => activateFile(file)}>{getFileIcon(file)}<span className="tab-text">{file}</span></button>
@@ -143,14 +213,29 @@ function App() {
                             ))}
                         </div>
                         
+                        </div>
+                        {mobileTests && (
+                            <dialog ref={testDialog} className="test-picker" aria-label="Testing"
+                                onClose={() => setMobileTests(false)}
+                                onClick={e => { if (e.target === e.currentTarget) testDialog.current.close(); }}>
+                                <div>
+                                    <header>Testing<button aria-label="Close testing" onClick={() => testDialog.current.close()}><Icons.Close/></button></header>
+                                    {testExplorer}
+                                </div>
+                            </dialog>
+                        )}
                         <div className="breadcrumbs">
                             <span className="breadcrumb-item">User</span><span className="breadcrumb-separator">›</span>
                             <span className="breadcrumb-item">PORTFOLIO</span><span className="breadcrumb-separator">›</span>
+                            {activeTest && <><span className="breadcrumb-item">Testing</span><span className="breadcrumb-separator">›</span></>}
                             <span className="breadcrumb-item">{activeFile}</span>
                         </div>
                         
                         <div ref={editorContentRef} tabIndex={-1} id="editor" className="editor-content" style={{ flex: 1, overflowY: 'auto' }}>
-                            <FileContent activeFile={activeFile} setBotActive={setBotActive} openFile={openFile} closeFile={closeFile}/>
+                            {!activeTest && <FileContent activeFile={activeFile} setBotActive={setBotActive} openFile={openFile} closeFile={closeFile}/>}
+                            {labOpen && <React.Suspense fallback={<p>Loading testing lab…</p>}>
+                                <TestingLab active={activeTest} choices={testChoices} openTest={openTest} pick={pickTest}/>
+                            </React.Suspense>}
                         </div>
                     </div>                
 

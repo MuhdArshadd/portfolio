@@ -1,24 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
-    FiArrowUpRight, FiBriefcase, FiCheck, FiCopy, FiFolder, FiGithub,
+    FiArrowUpRight, FiBriefcase, FiChevronDown, FiChevronRight, FiCode, FiCheck, FiCopy, FiFolder, FiGithub,
     FiHelpCircle, FiGrid, FiLinkedin, FiMail, FiMessageSquare, FiSettings, FiX, FiXSquare,
 } from 'react-icons/fi';
+import { LuFlaskConical } from 'react-icons/lu';
+import { testPage } from '../../../testing/files';
 import { fileSystem } from '../../../data/fileSystem';
 import { Icons } from '../../icons/Icons';
 import './MobileNavigation.css';
+
+const TestingLinks = lazy(() => import('../../../testing/TestingLinks'));
 
 const pageLabels = {
     'home.jsx': 'Home',
     'about.html': 'About me',
     'experiences.json': 'Experience',
-    'projects.js': 'Projects',
     'skills.json': 'Skills',
     'contact.css': 'Contact',
     '.gitignore': 'Git ignore',
     'experiences.json (Working Tree)': 'Experience diff',
 };
 const shortcuts = [
-    { file: 'projects.js', icon: <FiFolder /> },
     { file: 'experiences.json', icon: <FiBriefcase /> },
     { file: 'contact.css', icon: <FiMail /> },
 ];
@@ -60,7 +62,7 @@ function NavigationGuide({ guide, openSheet }) {
                     <h2 id="guide-heading" tabIndex={-1}>{second ? 'Reset your tabs' : 'Explore every page'}</h2>
                     <p id="guide-copy">{second
                         ? <>Tap <strong>Settings</strong>, then <strong>Clear all tabs</strong> to return to Home with just one tab open.</>
-                        : <>Tap <strong>Pages</strong> to see the full portfolio. Your current page is highlighted in orange.</>}</p>
+                        : <>Tap <strong>Pages</strong> to explore my profile. Open <strong>Projects</strong> for development work and interactive tests.</>}</p>
                 </div>
                 <div className="guide-actions">
                     <button onClick={() => second ? setSecond(false) : finish()}>{second ? 'Back' : 'Skip'}</button>
@@ -75,12 +77,14 @@ function NavigationGuide({ guide, openSheet }) {
     );
 }
 
-export function MobileNavigation({ activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
+export function MobileNavigation({ openTest, activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
     const dialog = useRef(null);
     const guide = useRef(null);
     const [sheet, setSheet] = useState(null);
-    const current = shortcuts.some(item => item.file === activeFile) ? activeFile
-        : activeFile === extension || isChatOpen ? 'Settings' : 'Pages';
+    const [testingExpanded, setTestingExpanded] = useState(false);
+    const testingPage = testPage(activeFile);
+    const projectsActive = activeFile === 'projects.js' || Boolean(testingPage);
+    const pagesActive = !projectsActive && !shortcuts.some(item => item.file === activeFile) && activeFile !== extension && !isChatOpen;
 
     useEffect(() => {
         if (!sheet) return;
@@ -101,8 +105,15 @@ export function MobileNavigation({ activeFile, tabCount, select, isBotActive, is
         <nav className="mobile-nav" aria-label="Portfolio">
             <div className="mobile-dock">
                 <button aria-haspopup="dialog" aria-expanded={sheet === 'Pages'}
-                    className={current === 'Pages' ? 'selected' : ''} onClick={() => setSheet('Pages')}>
+                    className={pagesActive ? 'selected' : ''} onClick={() => setSheet('Pages')}>
                     <FiCopy />Pages
+                </button>
+                <button aria-haspopup="dialog" aria-expanded={sheet === 'Projects'}
+                    className={projectsActive ? 'selected' : ''} onClick={() => {
+                        setTestingExpanded(Boolean(testingPage));
+                        setSheet('Projects');
+                    }}>
+                    <FiFolder />Projects
                 </button>
                 {shortcuts.map(({ file, icon }) => (
                     <button key={file} aria-current={activeFile === file ? 'page' : undefined}
@@ -111,7 +122,7 @@ export function MobileNavigation({ activeFile, tabCount, select, isBotActive, is
                     </button>
                 ))}
                 <button aria-haspopup="dialog" aria-expanded={sheet === 'Settings'}
-                    className={current === 'Settings' ? 'selected' : ''} onClick={() => setSheet('Settings')}>
+                    className={isChatOpen || activeFile === extension ? 'selected' : ''} onClick={() => setSheet('Settings')}>
                     <FiSettings />Settings
                 </button>
             </div>
@@ -138,6 +149,28 @@ export function MobileNavigation({ activeFile, tabCount, select, isBotActive, is
                             </button>
                         );
                     })}
+                    {sheet === 'Projects' && <>
+                        <button className="sheet-row project-destination"
+                            aria-current={activeFile === 'projects.js' ? 'page' : undefined}
+                            onClick={() => {
+                                navigate('projects.js');
+                                requestAnimationFrame(() => document.getElementById('development-projects-title')?.scrollIntoView({ block: 'start' }));
+                            }}>
+                            <FiCode />Development<FiChevronRight />
+                        </button>
+                        <button className="sheet-row project-destination" aria-expanded={testingExpanded}
+                            aria-controls="mobile-test-projects" onClick={() => setTestingExpanded(!testingExpanded)}>
+                            <LuFlaskConical />Testing<FiChevronDown />
+                        </button>
+                        <div id="mobile-test-projects" hidden={!testingExpanded}>
+                            {testingExpanded && <Suspense fallback={<p>Loading projects…</p>}>
+                                <TestingLinks active={testingPage} choose={id => {
+                                    dialog.current.close();
+                                    openTest(id);
+                                }} />
+                            </Suspense>}
+                        </div>
+                    </>}
                     {sheet === 'Settings' && <>
                         <button className="sheet-row clear-tabs" onClick={() => {
                             dialog.current.close();

@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
+import { LuFlaskConical } from 'react-icons/lu';
 import { Icons } from '../../icons/Icons';
 import { MobileNavigation } from './MobileNavigation';
 import './ActivityBar.css';
 
 export const ActivityBar = ({
     activeFile, tabCount, activeSidebar, sidebarVisible, handleSidebarClick,
-    isChatOpen, setIsChatOpen, isBotActive, openFile, closeAllFiles
+    isChatOpen, setIsChatOpen, isBotActive, openFile, openTest, closeAllFiles
 }) => {
     const [menu,setMenu] = useState(null);
     const bar = useRef(null);
@@ -38,6 +39,9 @@ export const ActivityBar = ({
     return <div ref={bar} className="workspace-navigation">
         <nav className="activity-bar" aria-label="Editor tools">
             <button {...panel('explorer')} aria-label="Explorer"><Icons.Files/></button>
+            <button {...panel('testing')} aria-label="Testing" title="Testing" aria-expanded={activeSidebar === 'testing' && sidebarVisible}>
+                <LuFlaskConical size={23} strokeWidth={1.7}/>
+            </button>
             <button {...panel('git')} aria-label="Source control">
                 <span className="notification-wrapper"><Icons.Git/><span className="notification-badge">1</span></span>
             </button>
@@ -58,7 +62,7 @@ export const ActivityBar = ({
                 </div>}
             </div>
         </nav>
-        <MobileNavigation activeFile={activeFile} tabCount={tabCount} select={select}
+        <MobileNavigation openTest={openTest} activeFile={activeFile} tabCount={tabCount} select={select}
             isBotActive={isBotActive} isChatOpen={isChatOpen} chat={chat}
             clearTabs={() => {
                 setIsChatOpen(false);

@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Icons } from '../../icons/Icons'; 
-import { fileSystem } from '../../../data/index.js'; 
+import { fileSystem } from '../../../data/index.js';
+import { testFiles } from '../../../testing/files';
 import './TitleBar.css'; 
 
-export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
+const testingFiles = Object.values(testFiles).map(name => ({ name, group: 'Testing' }));
+const quickFiles = [...fileSystem, ...testingFiles];
+
+export const TitleBar = ({ getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
     // --- States ---
     const [minCount, setMinCount] = useState(0);
     const [closeCount, setCloseCount] = useState(0);
@@ -19,21 +22,9 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
     const menuBarRef = useRef(null);
     const chordRef = useRef(false);
 
-    const getFileIcon = (type) => {
-        switch (type) {
-            case 'react': return <Icons.ReactIcon />;
-            case 'html': return <Icons.HtmlIcon />;
-            case 'css': return <Icons.CssIcon />;
-            case 'js': return <Icons.JsIcon />;
-            case 'json': return <Icons.JsonIcon />;
-            case 'extension': return <Icons.ExtensionTabIcon />;
-            case 'git': return <Icons.GitSmall />;
-            default: return <Icons.Files />; 
-        }
-    };
-
-    const filteredFiles = fileSystem.filter(file => 
-        file.name.toLowerCase().includes(searchQuery.toLowerCase())
+    const query = searchQuery.trim().toLowerCase();
+    const filteredFiles = quickFiles.filter(({ name, group }) =>
+        name.toLowerCase().includes(query) || group?.toLowerCase().includes(query)
     );
 
     // --- ZOOM FUNCTIONS WITH MIN/MAX BOUNDS ---
@@ -144,15 +135,16 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
     // --- Menu Data ---
     const closeMenu = () => setActiveMenu(null);
 
+    const fileItems = (prefix = '') => quickFiles.flatMap(({ name }, index) => [
+        ...(index === fileSystem.length ? [{ divider: true }] : []),
+        { label: prefix + name, action: () => { openFile(name); closeMenu(); } }
+    ]);
+
     const menuItems = {
         File: [
             { label: 'New Tab', action: () => { if(openFile) openFile('home.jsx'); closeMenu(); }, shortcut: 'Alt+N' },
             { divider: true },
-            { label: 'Open home.jsx', action: () => { if(openFile) openFile('home.jsx'); closeMenu(); } },
-            { label: 'Open about.html', action: () => { if(openFile) openFile('about.html'); closeMenu(); } },
-            { label: 'Open projects.js', action: () => { if(openFile) openFile('projects.js'); closeMenu(); } },
-            { label: 'Open skills.json', action: () => { if(openFile) openFile('skills.json'); closeMenu(); } },
-            { label: 'Open contact.css', action: () => { if(openFile) openFile('contact.css'); closeMenu(); } },
+            ...fileItems('Open '),
             { divider: true },
             { label: 'Close Tab', action: () => { if(closeFile) closeFile(null); closeMenu(); }, shortcut: 'Alt+W' },
             { label: 'Close All Tabs', action: () => { if(closeAllFiles) closeAllFiles(); closeMenu(); }, shortcut: 'Alt+K W' }
@@ -176,7 +168,7 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
         Go: [
             { label: 'Go to File...', action: () => { setIsPaletteOpen(true); closeMenu(); }, shortcut: 'Ctrl+P', className: 'hide-with-palette' },
             { divider: true },
-            ...fileSystem.map(f => ({ label: f.name, action: () => { if(openFile) openFile(f.name); closeMenu(); } }))
+            ...fileItems()
         ],
         Run: [
             { label: 'Start Terminal', action: () => { if(toggleTerminal) toggleTerminal(); closeMenu(); } }
@@ -267,21 +259,21 @@ export const TitleBar = ({ openFile, closeFile, closeAllFiles, toggleSidebar, to
                             className="command-palette-input"
                         />
                     </div>
-                    <div style={{ maxHeight: '300px', overflowY: 'auto', paddingBottom: '4px' }}>
+                    <div className="command-palette-results">
                         
                         <div style={{ padding: '4px 10px', display: 'flex', justifyContent: 'space-between', color: '#cccccc', fontSize: '12px', background: '#04395e', cursor: 'pointer' }}>
                             <span>Go to File <span style={{ opacity: 0.6 }}>{searchQuery}</span></span>
                         </div>
                         <div style={{ padding: '4px 10px', fontSize: '10px', color: '#858585', marginTop: '2px', textTransform: 'uppercase' }}>
-                            {searchQuery ? 'search results' : 'recently opened'}
+                            {searchQuery ? 'search results' : 'all files'}
                         </div>
                         
-                        {filteredFiles.length > 0 ? filteredFiles.map((file, idx) => (
-                            <button key={idx} onClick={() => handleFileSelect(file.name)} className="command-palette-result">
+                        {filteredFiles.length > 0 ? filteredFiles.map(file => (
+                            <button key={file.name} onClick={() => handleFileSelect(file.name)} className="command-palette-result">
                                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                    <span style={{ display: 'flex', alignItems: 'center' }}>{getFileIcon(file.type)}</span>
+                                    <span style={{ display: 'flex', alignItems: 'center' }}>{getFileIcon(file.name)}</span>
                                     <span>{file.name}</span>
-                                    <span style={{ fontSize: '11px', color: '#858585', marginLeft: '8px' }}>PORTFOLIO</span>
+                                    <span style={{ fontSize: '11px', color: '#858585', marginLeft: '8px' }}>{file.group || 'PORTFOLIO'}</span>
                                 </div>
                             </button>
                         )) : (

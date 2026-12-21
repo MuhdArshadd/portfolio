@@ -44,6 +44,9 @@
     border-radius: 5px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     min-width: 240px;
+    width: max-content;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
     z-index: 2000;
     padding: 5px 0;
     color: #cccccc;
@@ -124,6 +127,12 @@
     font-size: 12px;
     outline: none;
     border-radius: 3px;
+}
+
+.command-palette-results {
+    max-height: min(500px, calc(100dvh - 90px));
+    overflow-y: auto;
+    padding-bottom: 4px;
 }
 
 .command-palette-result {
