@@ -35,7 +35,7 @@ const mobileSteps = [
     ['Start fresh', <>In <strong>Settings</strong>, choose <strong>Clear all tabs</strong> to return to Home. Tap the question mark at the top to replay this tour.</>],
 ];
 
-export function MobileNavigation({ tourOpen, setTourOpen, openTest, activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
+export function MobileNavigation({ tour, mobile, openTest, activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
     const dialog = useRef(null);
     const [sheet, setSheet] = useState(null);
     const [testingExpanded, setTestingExpanded] = useState(false);
@@ -77,7 +77,7 @@ export function MobileNavigation({ tourOpen, setTourOpen, openTest, activeFile, 
                         aria-expanded={file ? undefined : sheet === name}
                         aria-current={guiding ? (highlight === index ? 'step' : undefined) : (active ? 'page' : undefined)}
                         onClick={() => {
-                            if (guiding) setTourOpen(false);
+                            if (guiding) tour.dismiss();
                             if (file) return select(file);
                             if (name === 'Projects') setTestingExpanded(Boolean(testingPage));
                             setSheet(name);
@@ -92,8 +92,8 @@ export function MobileNavigation({ tourOpen, setTourOpen, openTest, activeFile, 
     return (
         <nav className="mobile-nav" aria-label="Portfolio">
             {dock()}
-            {tourOpen && (
-                <QuickTour mobile steps={mobileSteps} onDismiss={() => setTourOpen(false)}>
+            {mobile && tour.open && (
+                <QuickTour mobile steps={mobileSteps} tour={tour}>
                     {index => dock(index)}
                 </QuickTour>
             )}
@@ -165,7 +165,7 @@ export function MobileNavigation({ tourOpen, setTourOpen, openTest, activeFile, 
                         </a>
                         <button className="sheet-row" onClick={() => {
                             dialog.current.close();
-                            setTourOpen(true);
+                            tour.replay();
                         }}>
                             <FiHelpCircle />Replay quick tour
                         </button>

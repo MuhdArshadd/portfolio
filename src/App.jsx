@@ -17,7 +17,15 @@ const TestingLab = React.lazy(() => import('./testing/TestingLab'));
 
 function App() {
     // --- STATE ---
-    const [tourOpen, setTourOpen] = useState(true);
+    const [tourStatus, setTourStatus] = useState('welcome');
+    const tour = {
+        open: tourStatus === 'welcome' || tourStatus === 'active',
+        welcome: tourStatus === 'welcome',
+        replay: () => setTourStatus('welcome'),
+        start: () => setTourStatus('active'),
+        dismiss: () => setTourStatus('closed'),
+        complete: () => setTourStatus('completed'),
+    };
     const [activeFile, setActiveFile] = useState('home.jsx');
     const [openFiles, setOpenFiles] = useState(['home.jsx', 'about.html']);
     const [sidebarVisible, setSidebarVisible] = useState(true);
@@ -164,7 +172,8 @@ function App() {
             
             <a href="#editor" className="skip-editor">Skip to editor</a>
             <TitleBar
-                startTour={() => setTourOpen(true)}
+                startTour={tour.replay}
+                highlightTour={tourStatus === 'completed'}
                 getFileIcon={getFileIcon}
                 openFile={name => {
                     const id = testPage(name);
@@ -179,7 +188,7 @@ function App() {
 
             <div className="main-layout">
                 
-                <ActivityBar tourOpen={tourOpen} setTourOpen={setTourOpen}
+                <ActivityBar tour={tour}
                     getFileIcon={getFileIcon}
                     openTest={openTest} activeFile={activeFile} tabCount={openFiles.length}
                     activeSidebar={activeSidebar} 

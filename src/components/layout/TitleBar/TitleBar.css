@@ -31,6 +31,24 @@
 }
 .tour-trigger svg { font-size: 18px; }
 .tour-trigger:hover { background: #7ce1bc15; }
+.tour-trigger.tour-completed { animation: tour-finish 3s linear; }
+@keyframes tour-finish {
+    0%, 18% { background-color: var(--mint); color: #081917; }
+    58% { color: #081917; }
+    58.1% { color: white; }
+    100% { background-color: transparent; color: var(--mint); }
+}
+@media (prefers-reduced-motion: reduce) {
+    /* Hold the first frame without motion, then restore the normal button. */
+    .tour-trigger.tour-completed {
+        animation-duration: 1.2s !important;
+        animation-timing-function: step-end;
+        animation-name: tour-hold;
+    }
+    @keyframes tour-hold {
+        from, to { background-color: var(--mint); color: #081917; }
+    }
+}
 @media (max-width: 768px) {
     .tour-trigger { position: absolute; right: 3px; width: 44px; }
     .tour-trigger span { display: none; }

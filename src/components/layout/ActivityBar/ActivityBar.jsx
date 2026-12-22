@@ -30,7 +30,7 @@ function ToolButtons({ selected, choose, isBotActive, isChatOpen, chat }) {
     </>;
 }
 
-function DesktopTour({ onDismiss, isBotActive, isChatOpen, chat, handleSidebarClick, select, openTest, activeFile, getFileIcon }) {
+function DesktopTour({ tour, isBotActive, isChatOpen, chat, handleSidebarClick, select, openTest, activeFile, getFileIcon }) {
     const [expanded, setExpanded] = useState(true);
     useEffect(() => { void loadTestExplorer(); }, []);
     const steps = [
@@ -45,15 +45,15 @@ function DesktopTour({ onDismiss, isBotActive, isChatOpen, chat, handleSidebarCl
         ['Try a test', <>Choose a project in <strong>Test Explorer</strong> to try a demo, or open <strong>Testing Lab</strong> for the full collection. You can replay this tour with the question mark at the top.</>],
     ];
     function reveal(panel) {
-        onDismiss();
+        tour.dismiss();
         handleSidebarClick(panel, true);
     }
 
-    return <QuickTour steps={steps} onDismiss={onDismiss}>
+    return <QuickTour steps={steps} tour={tour}>
         {(index, move) => <>
             <div className="activity-bar tour-rail">
                 <ToolButtons selected={[null, 'explorer', 'testing'][index]} isBotActive={isBotActive}
-                    isChatOpen={isChatOpen} chat={() => { onDismiss(); chat(); }}
+                    isChatOpen={isChatOpen} chat={() => { tour.dismiss(); chat(); }}
                     choose={name => {
                         if (name === 'explorer') move(1);
                         else if (name === 'testing') move(2);
@@ -70,7 +70,7 @@ function DesktopTour({ onDismiss, isBotActive, isChatOpen, chat, handleSidebarCl
                     <div className="sidebar-header">Testing</div>
                     <Suspense fallback={<p className="tour-loading">Loading tests…</p>}>
                         <TestExplorer activeFile={activeFile} choices={{}}
-                            openTest={(...args) => { onDismiss(); openTest(...args); }}/>
+                            openTest={(...args) => { tour.dismiss(); openTest(...args); }}/>
                     </Suspense>
                 </aside>
             </div>}
@@ -79,7 +79,7 @@ function DesktopTour({ onDismiss, isBotActive, isChatOpen, chat, handleSidebarCl
 }
 
 export const ActivityBar = ({
-    tourOpen, setTourOpen, getFileIcon, activeFile, tabCount, activeSidebar, sidebarVisible, handleSidebarClick,
+    tour, getFileIcon, activeFile, tabCount, activeSidebar, sidebarVisible, handleSidebarClick,
     isChatOpen, setIsChatOpen, isBotActive, openFile, openTest, closeAllFiles
 }) => {
     const [mobile, setMobile] = useState(mobileLayout.matches);
@@ -132,12 +132,12 @@ export const ActivityBar = ({
                 </div>}
             </div>
         </nav>
-        {tourOpen && !mobile && (
-            <DesktopTour onDismiss={() => setTourOpen(false)} isBotActive={isBotActive} isChatOpen={isChatOpen}
+        {tour.open && !mobile && (
+            <DesktopTour tour={tour} isBotActive={isBotActive} isChatOpen={isChatOpen}
                 chat={chat} handleSidebarClick={handleSidebarClick} select={select}
                 openTest={openTest} activeFile={activeFile} getFileIcon={getFileIcon} />
         )}
-        <MobileNavigation tourOpen={tourOpen && mobile} setTourOpen={setTourOpen} openTest={openTest} activeFile={activeFile} tabCount={tabCount} select={select}
+        <MobileNavigation tour={tour} mobile={mobile} openTest={openTest} activeFile={activeFile} tabCount={tabCount} select={select}
             isBotActive={isBotActive} isChatOpen={isChatOpen} chat={chat}
             clearTabs={() => {
                 setIsChatOpen(false);

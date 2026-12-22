@@ -40,6 +40,14 @@
 .tour-progress span { display: flex; gap: 4px; }
 .tour-progress i { width: 14px; height: 4px; border-radius: 2px; background: #454560; }
 .tour-progress .filled { background: var(--peach); }
+.tour-welcome { align-items: center; justify-content: center; padding: 12px 16px; }
+.tour-welcome .tour-progress { justify-content: flex-start; gap: 14px; }
+.tour-welcome img { aspect-ratio: 1; object-fit: cover; border-radius: 50%; outline: 1px solid var(--peach); outline-offset: 2px; }
+.tour-welcome .tour-card h2 { margin-top: 18px; font-size: clamp(20px, 6vw, 25px); }
+@media (max-width: 420px), (max-height: 360px) {
+    .tour-welcome .tour-card { padding: 16px; }
+    .tour-welcome img { width: 40px; height: 40px; }
+}
 .tour-card h2 { font-size: 24px; font-weight: 670; letter-spacing: -.03em; margin: 10px 0 6px; line-height: 1.2; }
 .tour-card h2:focus { outline: none; }
 #tour-description { color: #c7cadd; }

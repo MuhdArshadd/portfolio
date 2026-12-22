@@ -7,7 +7,7 @@ import './TitleBar.css';
 const testingFiles = Object.values(testFiles).map(name => ({ name, group: 'Testing' }));
 const quickFiles = [...fileSystem, ...testingFiles];
 
-export const TitleBar = ({ startTour, getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
+export const TitleBar = ({ startTour, highlightTour, getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
     // --- States ---
     const [minCount, setMinCount] = useState(0);
     const [closeCount, setCloseCount] = useState(0);
@@ -284,7 +284,8 @@ export const TitleBar = ({ startTour, getFileIcon, openFile, closeFile, closeAll
                 </div>
             )}
             
-            <button className="tour-trigger" aria-label="Quick tour" title="Quick tour" aria-haspopup="dialog"
+            <button className={highlightTour ? 'tour-trigger tour-completed' : 'tour-trigger'}
+                aria-label="Quick tour" title="Quick tour" aria-haspopup="dialog"
                 onClick={() => {
                     closeMenu();
                     setIsPaletteOpen(false);
