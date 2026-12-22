@@ -101,8 +101,36 @@
 .tour-preview .sidebar-header button { display: none; }
 .tour-preview .sidebar-header { flex: none; }
 .tour-preview .testing-tree { min-height: 0; }
+.tour-file-menu {
+    position: relative;
+    margin: -35px 0 0 10px;
+    width: 260px;
+    font: 13px/1.5 var(--sans);
+}
+.tour-file-menu .title-menu-item {
+    background: var(--mint);
+    color: #081917;
+    font-weight: 650;
+}
+.tour-file-menu .title-dropdown {
+    width: 100%;
+    max-height: calc(100dvh - 52px);
+    border-color: #377d6b;
+}
+.tour-file-menu .title-dropdown-item:disabled { color: #a2a5b7; background: transparent; cursor: default; }
+.tour-file-menu .title-dropdown-item:enabled {
+    position: sticky;
+    bottom: 0;
+    min-height: 42px;
+    background: var(--peach);
+    color: #291923;
+    font-weight: 650;
+}
+.tour-file-menu .title-dropdown-item:enabled:hover { background: #ffd0aa; }
+.tour-file-menu .title-dropdown-item:enabled .title-shortcut { color: inherit; }
 @media (max-height: 500px) {
     .tour-desktop { padding-block: 8px; }
+    .tour-file-menu { margin-top: -4px; }
     .tour-preview .sidebar { max-height: calc(100dvh - 16px); }
     .tour-tools { gap: 6px; }
     .tour-desktop .tour-card { margin-top: 0; max-height: 100%; }

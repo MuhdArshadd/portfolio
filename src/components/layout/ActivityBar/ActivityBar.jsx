@@ -4,6 +4,7 @@ import { Icons } from '../../icons/Icons';
 import { MobileNavigation } from './MobileNavigation';
 import { ExplorerPanel } from '../../panels/ExplorerPanel/ExplorerPanel';
 import { QuickTour } from './QuickTour';
+import { fileMenu } from '../TitleBar/fileMenu';
 import './ActivityBar.css';
 
 const loadTestExplorer = () => import('../../../testing/TestExplorer');
@@ -30,7 +31,31 @@ function ToolButtons({ selected, choose, isBotActive, isChatOpen, chat }) {
     </>;
 }
 
-function DesktopTour({ tour, isBotActive, isChatOpen, chat, handleSidebarClick, select, openTest, activeFile, getFileIcon }) {
+function ResetTabsPreview({ reset }) {
+    const [expanded, setExpanded] = useState(true);
+    return (
+        <div className="tour-file-menu">
+            <button className="title-menu-item" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>File</button>
+            {expanded && (
+                <div className="title-dropdown">
+                    {fileMenu.map((item, i) => {
+                        if (item.divider) return <div key={i} className="title-dropdown-divider" />;
+                        const target = item.command === 'closeAll';
+                        return (
+                            <button key={item.label} className="title-dropdown-item" disabled={!target}
+                                onClick={target ? reset : undefined}>
+                                <span>{item.label}</span>
+                                {item.shortcut && <span className="title-shortcut">{item.shortcut}</span>}
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function DesktopTour({ tour, isBotActive, isChatOpen, chat, handleSidebarClick, select, openTest, activeFile, getFileIcon, closeAllFiles }) {
     const [expanded, setExpanded] = useState(true);
     useEffect(() => { void loadTestExplorer(); }, []);
     const steps = [
@@ -42,7 +67,8 @@ function DesktopTour({ tour, isBotActive, isChatOpen, chat, handleSidebarClick, 
             <li><Icons.Extensions/><span>Use <strong>Extensions</strong> to manage Cad Copilot.</span></li>
         </ul>],
         ['Open a page', <>Click a file in <strong>Explorer</strong> to open a page. Try <strong>projects.js</strong> for my work. Use the tabs at the top to switch between pages.</>],
-        ['Try a test', <>Choose a project in <strong>Test Explorer</strong> to try a demo, or open <strong>Testing Lab</strong> for the full collection. You can replay this tour with the question mark at the top.</>],
+        ['Try a test', <>Choose a project in <strong>Test Explorer</strong> to try a demo, or open <strong>Testing Lab</strong> for the full collection.</>],
+        ['Start fresh', <>Open <strong>File</strong> at the top left and choose <strong>Close All Tabs</strong> to return to Home with one tab open. Choose <strong>Done</strong> to keep your tabs.</>],
     ];
     function reveal(panel) {
         tour.dismiss();
@@ -50,7 +76,9 @@ function DesktopTour({ tour, isBotActive, isChatOpen, chat, handleSidebarClick, 
     }
 
     return <QuickTour steps={steps} tour={tour}>
-        {(index, move) => <>
+        {(index, move) => index === 3 ? (
+            <ResetTabsPreview reset={() => { tour.dismiss(); closeAllFiles(); }} />
+        ) : <>
             <div className="activity-bar tour-rail">
                 <ToolButtons selected={[null, 'explorer', 'testing'][index]} isBotActive={isBotActive}
                     isChatOpen={isChatOpen} chat={() => { tour.dismiss(); chat(); }}
@@ -135,7 +163,7 @@ export const ActivityBar = ({
         {tour.open && !mobile && (
             <DesktopTour tour={tour} isBotActive={isBotActive} isChatOpen={isChatOpen}
                 chat={chat} handleSidebarClick={handleSidebarClick} select={select}
-                openTest={openTest} activeFile={activeFile} getFileIcon={getFileIcon} />
+                openTest={openTest} activeFile={activeFile} getFileIcon={getFileIcon} closeAllFiles={closeAllFiles} />
         )}
         <MobileNavigation tour={tour} mobile={mobile} openTest={openTest} activeFile={activeFile} tabCount={tabCount} select={select}
             isBotActive={isBotActive} isChatOpen={isChatOpen} chat={chat}

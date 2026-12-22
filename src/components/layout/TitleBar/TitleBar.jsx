@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiHelpCircle } from 'react-icons/fi';
-import { fileSystem } from '../../../data/index.js';
-import { testFiles } from '../../../testing/files';
+import { fileMenu, quickFiles } from './fileMenu';
 import './TitleBar.css'; 
-
-const testingFiles = Object.values(testFiles).map(name => ({ name, group: 'Testing' }));
-const quickFiles = [...fileSystem, ...testingFiles];
 
 export const TitleBar = ({ startTour, highlightTour, getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
     // --- States ---
@@ -136,20 +132,21 @@ export const TitleBar = ({ startTour, highlightTour, getFileIcon, openFile, clos
     // --- Menu Data ---
     const closeMenu = () => setActiveMenu(null);
 
-    const fileItems = (prefix = '') => quickFiles.flatMap(({ name }, index) => [
-        ...(index === fileSystem.length ? [{ divider: true }] : []),
-        { label: prefix + name, action: () => { openFile(name); closeMenu(); } }
-    ]);
+    const openFromMenu = name => {
+        openFile(name);
+        closeMenu();
+    };
 
     const menuItems = {
-        File: [
-            { label: 'New Tab', action: () => { if(openFile) openFile('home.jsx'); closeMenu(); }, shortcut: 'Alt+N' },
-            { divider: true },
-            ...fileItems('Open '),
-            { divider: true },
-            { label: 'Close Tab', action: () => { if(closeFile) closeFile(null); closeMenu(); }, shortcut: 'Alt+W' },
-            { label: 'Close All Tabs', action: () => { if(closeAllFiles) closeAllFiles(); closeMenu(); }, shortcut: 'Alt+K W' }
-        ],
+        File: fileMenu.map(item => ({
+            ...item,
+            action: () => {
+                if (item.command === 'closeAll') closeAllFiles();
+                else if (item.command === 'close') closeFile(null);
+                else openFile(item.file);
+                closeMenu();
+            }
+        })),
         Edit: [
             { label: 'Find', action: () => { setIsPaletteOpen(true); closeMenu(); }, shortcut: 'Ctrl+F', className: 'hide-with-palette' },
             { label: 'Select All', action: () => { document.execCommand('selectAll'); closeMenu(); }, shortcut: 'Ctrl+A' },
@@ -169,7 +166,10 @@ export const TitleBar = ({ startTour, highlightTour, getFileIcon, openFile, clos
         Go: [
             { label: 'Go to File...', action: () => { setIsPaletteOpen(true); closeMenu(); }, shortcut: 'Ctrl+P', className: 'hide-with-palette' },
             { divider: true },
-            ...fileItems()
+            ...quickFiles.flatMap(({ name, group }, index) => [
+                ...(group !== quickFiles[index - 1]?.group ? [{ divider: true }] : []),
+                { label: name, action: () => openFromMenu(name) }
+            ])
         ],
         Run: [
             { label: 'Start Terminal', action: () => { if(toggleTerminal) toggleTerminal(); closeMenu(); } }
