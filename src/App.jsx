@@ -17,6 +17,7 @@ const TestingLab = React.lazy(() => import('./testing/TestingLab'));
 
 function App() {
     // --- STATE ---
+    const [tourOpen, setTourOpen] = useState(true);
     const [activeFile, setActiveFile] = useState('home.jsx');
     const [openFiles, setOpenFiles] = useState(['home.jsx', 'about.html']);
     const [sidebarVisible, setSidebarVisible] = useState(true);
@@ -107,8 +108,8 @@ function App() {
         const IconComponent = Icons[file?.icon || 'ExtensionTabIcon'];
         return <IconComponent/>;
     };
-    const handleSidebarClick = (panel) => {
-        if (activeSidebar === panel) setSidebarVisible(!sidebarVisible);
+    const handleSidebarClick = (panel, reveal = false) => {
+        if (!reveal && activeSidebar === panel) setSidebarVisible(!sidebarVisible);
         else {
             setActiveSidebar(panel);
             setSidebarVisible(true);
@@ -163,6 +164,7 @@ function App() {
             
             <a href="#editor" className="skip-editor">Skip to editor</a>
             <TitleBar
+                startTour={() => setTourOpen(true)}
                 getFileIcon={getFileIcon}
                 openFile={name => {
                     const id = testPage(name);
@@ -177,7 +179,9 @@ function App() {
 
             <div className="main-layout">
                 
-                <ActivityBar openTest={openTest} activeFile={activeFile} tabCount={openFiles.length}
+                <ActivityBar tourOpen={tourOpen} setTourOpen={setTourOpen}
+                    getFileIcon={getFileIcon}
+                    openTest={openTest} activeFile={activeFile} tabCount={openFiles.length}
                     activeSidebar={activeSidebar} 
                     sidebarVisible={sidebarVisible} 
                     handleSidebarClick={handleSidebarClick}

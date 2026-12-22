@@ -1,0 +1,132 @@
+.quick-tour {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--paper);
+    font: 15px/1.5 var(--sans);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+.quick-tour::backdrop { background: rgba(3, 4, 15, .78); }
+.quick-tour[open] { display: flex; }
+.tour-card {
+    order: 1;
+    position: relative;
+    width: min(410px, 100%);
+    max-height: 100%;
+    overflow: auto;
+    padding: 22px 24px 16px;
+    border: 1px solid #51445a;
+    border-radius: 16px;
+    background: #1b1c30;
+    box-shadow: 0 16px 60px #02040c66;
+}
+.tour-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--peach);
+    font: 600 12px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+.tour-progress span { display: flex; gap: 4px; }
+.tour-progress i { width: 14px; height: 4px; border-radius: 2px; background: #454560; }
+.tour-progress .filled { background: var(--peach); }
+.tour-card h2 { font-size: 24px; font-weight: 670; letter-spacing: -.03em; margin: 10px 0 6px; line-height: 1.2; }
+.tour-card h2:focus { outline: none; }
+#tour-description { color: #c7cadd; }
+#tour-description strong { color: var(--paper); font-weight: 620; }
+.tour-tools { display: grid; gap: 12px; list-style: none; margin: 18px 0 0; padding: 0; }
+.tour-tools li { display: flex; gap: 12px; align-items: flex-start; }
+.tour-tools svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--mint); }
+.tour-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.tour-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    color: #d8d8eb;
+    font: 600 14px var(--sans);
+    border-radius: 9px;
+}
+.tour-actions button:first-child { margin-right: auto; }
+.tour-actions button:hover { color: white; }
+.tour-actions .tour-next { color: #291923; background: var(--peach); padding: 0 18px; }
+.tour-actions .tour-next:hover { color: #291923; background: #ffd0aa; }
+
+.tour-desktop {
+    align-items: flex-start;
+    padding: 39px 12px 22px 0;
+}
+.tour-desktop .tour-card { margin: 12px 0 0 22px; max-height: calc(100% - 12px); }
+.tour-desktop .tour-rail {
+    flex: none;
+    max-height: 100%;
+    overflow: auto;
+    border-radius: 0 0 10px 0;
+    outline: 2px solid var(--mint);
+    outline-offset: -2px;
+}
+.tour-rail .activity-icon { flex: none; color: var(--paper); }
+.tour-rail .activity-icon:hover { background: #38344a; }
+.tour-rail:has(.active) { outline: none; }
+.tour-rail:has(.active) .activity-icon:not(.active) { color: #8c91ab; }
+.tour-rail .activity-icon.active { background: #24453f; color: var(--mint); }
+.tour-preview {
+    display: flex;
+    max-height: 100%;
+    border-radius: 0 0 10px 10px;
+    outline: 2px solid var(--mint);
+    overflow: hidden;
+}
+.tour-preview .sidebar { max-height: calc(100dvh - 61px); }
+.tour-preview .sidebar-header button { display: none; }
+.tour-preview .sidebar-header { flex: none; }
+.tour-preview .testing-tree { min-height: 0; }
+@media (max-height: 500px) {
+    .tour-desktop { padding-block: 8px; }
+    .tour-preview .sidebar { max-height: calc(100dvh - 16px); }
+    .tour-tools { gap: 6px; }
+    .tour-desktop .tour-card { margin-top: 0; max-height: 100%; }
+}
+
+@media (max-width: 1000px) {
+    .tour-mobile {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 18px;
+        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tour-mobile .tour-card {
+        order: 0;
+        width: min(420px, calc(100% - 16px));
+        padding: 18px 18px 14px;
+    }
+    .tour-mobile .mobile-dock { flex: none; height: 58px; }
+    .tour-mobile .mobile-dock button {
+        position: relative;
+        background: #171829;
+        color: #aeb1c7;
+    }
+    .tour-mobile .mobile-dock button[aria-current="step"] {
+        background: var(--peach);
+        color: #291923;
+        box-shadow: 0 0 0 3px #ffb48738;
+        font-weight: 650;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tour-card { animation: tour-in .18s ease-out; }
+    @keyframes tour-in { from { opacity: 0; transform: translateY(5px); } }
+}

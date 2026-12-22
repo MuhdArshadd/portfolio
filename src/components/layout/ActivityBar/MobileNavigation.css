@@ -107,59 +107,6 @@
 }
 
 @media (max-width: 1000px) {
-    .nav-guide {
-        margin: auto auto 0;
-        width: 100%;
-        max-width: 612px;
-        max-height: 100dvh;
-        padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-        border: none;
-        background: transparent;
-        color: var(--paper);
-        font-family: var(--sans);
-    }
-    .nav-guide::backdrop { background: rgba(3, 4, 15, .78); }
-    .nav-guide .mobile-dock { height: 58px; }
-    .nav-guide .mobile-dock button { background: var(--bg-sidebar); color: var(--paper); }
-    .nav-guide .mobile-dock button:last-child { grid-column: 5; }
-    .nav-guide .mobile-dock button.selected {
-        background: var(--peach);
-        color: #291923;
-        box-shadow: 0 0 0 3px #ffb48738;
-    }
-    .guide-card {
-        position: relative;
-        margin: 0 8px 18px;
-        padding: 18px 20px 14px;
-        border: 1px solid #51445a;
-        border-radius: 20px;
-        background: #1b1c30;
-        text-align: left;
-    }
-    .guide-card::after {
-        content: "";
-        position: absolute;
-        bottom: -8px;
-        left: calc(9.22% - 14px);
-        width: 14px;
-        height: 14px;
-        background: #1b1c30;
-        border: solid #51445a;
-        border-width: 0 1px 1px 0;
-        transform: rotate(45deg);
-    }
-    .guide-card[data-step="2"]::after { left: auto; right: calc(9.22% - 14px); }
-    .guide-progress { color: var(--peach); font: 600 12px var(--mono); letter-spacing: .07em; }
-    .nav-guide #guide-heading:focus { outline: none; }
-    .guide-card h2 { margin: 7px 0; font-size: 23px; letter-spacing: -.03em; }
-    .guide-card p { color: #c5c5da; font-size: 16px; line-height: 1.45; margin: 0; }
-    .guide-card strong { color: var(--paper); }
-    .guide-actions { display: flex; justify-content: space-between; margin-top: 14px; }
-    .guide-actions button { min-height: 44px; min-width: 48px; border-radius: 11px; color: #d8d8eb; font: 550 15px var(--sans); }
-    .guide-actions button:last-child { background: var(--peach); color: #291923; padding: 0 22px; }
-}
-
-@media (max-width: 1000px) {
     .sheet-surface header { z-index: 1; }
     .project-destination > svg:last-child,
     #mobile-test-projects .sheet-row > svg:last-child { margin-left: auto; }

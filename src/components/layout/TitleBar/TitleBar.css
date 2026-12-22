@@ -17,6 +17,25 @@
   gap: 15px;
 }
 
+.tour-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--mint);
+    font: 600 13px var(--sans);
+    margin-left: auto;
+    padding: 0 10px;
+    height: 100%;
+    -webkit-app-region: no-drag;
+}
+.tour-trigger svg { font-size: 18px; }
+.tour-trigger:hover { background: #7ce1bc15; }
+@media (max-width: 768px) {
+    .tour-trigger { position: absolute; right: 3px; width: 44px; }
+    .tour-trigger span { display: none; }
+}
+
 .title-menu-item {
     padding: 6px 10px;
     cursor: pointer;

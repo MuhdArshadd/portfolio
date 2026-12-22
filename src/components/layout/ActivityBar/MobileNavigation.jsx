@@ -7,6 +7,7 @@ import { LuFlaskConical } from 'react-icons/lu';
 import { testPage } from '../../../testing/files';
 import { fileSystem } from '../../../data/fileSystem';
 import { Icons } from '../../icons/Icons';
+import { QuickTour } from './QuickTour';
 import './MobileNavigation.css';
 
 const TestingLinks = lazy(() => import('../../../testing/TestingLinks'));
@@ -26,60 +27,16 @@ const shortcuts = [
 ];
 const extension = 'Extension: Cad Copilot';
 
-function showGuide(node) {
-    node.showModal();
-    node.querySelector('h2').focus();
-}
+const mobileSteps = [
+    ['Explore every page', <>Tap <strong>Pages</strong> to find Home, About me and Skills. Each page opens in a tab so you can switch back later.</>],
+    ['Explore my projects', <>Choose <strong>Development</strong> to see what I’ve built, or expand <strong>Testing</strong> to try the interactive demos.</>],
+    ['See where I’ve worked', <>Tap <strong>Experience</strong> to explore my roles, the work I did and the skills I used.</>],
+    ['Get in touch', <>Tap <strong>Contact</strong> to send me a message about a role, a project or a question.</>],
+    ['Start fresh', <>In <strong>Settings</strong>, choose <strong>Clear all tabs</strong> to return to Home. Tap the question mark at the top to replay this tour.</>],
+];
 
-function NavigationGuide({ guide, openSheet }) {
-    const [second, setSecond] = useState(false);
-    const dismissed = useRef(false);
-
-    useEffect(() => {
-        const mobile = matchMedia('(max-width: 1000px)');
-        const node = guide.current;
-        function sync() {
-            if (!mobile.matches) node.close();
-            else if (!dismissed.current && !document.querySelector('dialog[open]')) showGuide(node);
-        }
-        sync();
-        mobile.addEventListener('change', sync);
-        return () => mobile.removeEventListener('change', sync);
-    }, [guide]);
-
-    function finish(destination) {
-        dismissed.current = true;
-        guide.current.close();
-        if (destination) openSheet(destination);
-    }
-
-    return (
-        <dialog ref={guide} className="nav-guide" aria-labelledby="guide-heading"
-            aria-describedby="guide-copy" onKeyDown={event => event.stopPropagation()} onCancel={() => finish()} onClose={() => setSecond(false)}>
-            <div className="guide-card" data-step={second ? 2 : 1}>
-                <div aria-live="polite" aria-atomic="true">
-                    <span className="guide-progress">QUICK TOUR · {second ? 2 : 1} / 2</span>
-                    <h2 id="guide-heading" tabIndex={-1}>{second ? 'Reset your tabs' : 'Explore every page'}</h2>
-                    <p id="guide-copy">{second
-                        ? <>Tap <strong>Settings</strong>, then <strong>Clear all tabs</strong> to return to Home with just one tab open.</>
-                        : <>Tap <strong>Pages</strong> to explore my profile. Open <strong>Projects</strong> for development work and interactive tests.</>}</p>
-                </div>
-                <div className="guide-actions">
-                    <button onClick={() => second ? setSecond(false) : finish()}>{second ? 'Back' : 'Skip'}</button>
-                    <button onClick={() => second ? finish() : setSecond(true)}>{second ? 'Got it' : 'Next →'}</button>
-                </div>
-            </div>
-            <div className="mobile-dock">
-                <button className={!second ? 'selected' : ''} onClick={() => finish('Pages')}><FiCopy />Pages</button>
-                <button className={second ? 'selected' : ''} onClick={() => finish('Settings')}><FiSettings />Settings</button>
-            </div>
-        </dialog>
-    );
-}
-
-export function MobileNavigation({ openTest, activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
+export function MobileNavigation({ tourOpen, setTourOpen, openTest, activeFile, tabCount, select, isBotActive, isChatOpen, chat, clearTabs }) {
     const dialog = useRef(null);
-    const guide = useRef(null);
     const [sheet, setSheet] = useState(null);
     const [testingExpanded, setTestingExpanded] = useState(false);
     const testingPage = testPage(activeFile);
@@ -101,32 +58,45 @@ export function MobileNavigation({ openTest, activeFile, tabCount, select, isBot
         select(file);
     }
 
-    return (
-        <nav className="mobile-nav" aria-label="Portfolio">
+    const destinations = [
+        { name: 'Pages', icon: <FiCopy />, active: pagesActive },
+        { name: 'Projects', icon: <FiFolder />, active: projectsActive },
+        ...shortcuts.map(({ file, icon }) => ({
+            name: pageLabels[file], icon, file, active: activeFile === file,
+        })),
+        { name: 'Settings', icon: <FiSettings />, active: isChatOpen || activeFile === extension },
+    ];
+
+    function dock(highlight) {
+        const guiding = highlight !== undefined;
+        return (
             <div className="mobile-dock">
-                <button aria-haspopup="dialog" aria-expanded={sheet === 'Pages'}
-                    className={pagesActive ? 'selected' : ''} onClick={() => setSheet('Pages')}>
-                    <FiCopy />Pages
-                </button>
-                <button aria-haspopup="dialog" aria-expanded={sheet === 'Projects'}
-                    className={projectsActive ? 'selected' : ''} onClick={() => {
-                        setTestingExpanded(Boolean(testingPage));
-                        setSheet('Projects');
-                    }}>
-                    <FiFolder />Projects
-                </button>
-                {shortcuts.map(({ file, icon }) => (
-                    <button key={file} aria-current={activeFile === file ? 'page' : undefined}
-                        onClick={() => select(file)}>
-                        {icon}{pageLabels[file]}
+                {destinations.map(({ name, icon, active, file }, index) => (
+                    <button key={name}
+                        aria-haspopup={file ? undefined : 'dialog'}
+                        aria-expanded={file ? undefined : sheet === name}
+                        aria-current={guiding ? (highlight === index ? 'step' : undefined) : (active ? 'page' : undefined)}
+                        onClick={() => {
+                            if (guiding) setTourOpen(false);
+                            if (file) return select(file);
+                            if (name === 'Projects') setTestingExpanded(Boolean(testingPage));
+                            setSheet(name);
+                        }}>
+                        {icon}{name}
                     </button>
                 ))}
-                <button aria-haspopup="dialog" aria-expanded={sheet === 'Settings'}
-                    className={isChatOpen || activeFile === extension ? 'selected' : ''} onClick={() => setSheet('Settings')}>
-                    <FiSettings />Settings
-                </button>
             </div>
-            <NavigationGuide guide={guide} openSheet={setSheet} />
+        );
+    }
+
+    return (
+        <nav className="mobile-nav" aria-label="Portfolio">
+            {dock()}
+            {tourOpen && (
+                <QuickTour mobile steps={mobileSteps} onDismiss={() => setTourOpen(false)}>
+                    {index => dock(index)}
+                </QuickTour>
+            )}
             <dialog ref={dialog} className="mobile-sheet" aria-labelledby="mobile-sheet-title"
                 onClose={() => setSheet(null)} onClick={event => {
                     if (event.target === event.currentTarget) dialog.current.close();
@@ -195,7 +165,7 @@ export function MobileNavigation({ openTest, activeFile, tabCount, select, isBot
                         </a>
                         <button className="sheet-row" onClick={() => {
                             dialog.current.close();
-                            showGuide(guide.current);
+                            setTourOpen(true);
                         }}>
                             <FiHelpCircle />Replay quick tour
                         </button>

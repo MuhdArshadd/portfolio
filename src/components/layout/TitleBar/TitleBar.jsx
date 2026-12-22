@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { FiHelpCircle } from 'react-icons/fi';
 import { fileSystem } from '../../../data/index.js';
 import { testFiles } from '../../../testing/files';
 import './TitleBar.css'; 
@@ -6,7 +7,7 @@ import './TitleBar.css';
 const testingFiles = Object.values(testFiles).map(name => ({ name, group: 'Testing' }));
 const quickFiles = [...fileSystem, ...testingFiles];
 
-export const TitleBar = ({ getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
+export const TitleBar = ({ startTour, getFileIcon, openFile, closeFile, closeAllFiles, toggleSidebar, toggleTerminal }) => {
     // --- States ---
     const [minCount, setMinCount] = useState(0);
     const [closeCount, setCloseCount] = useState(0);
@@ -283,6 +284,15 @@ export const TitleBar = ({ getFileIcon, openFile, closeFile, closeAllFiles, togg
                 </div>
             )}
             
+            <button className="tour-trigger" aria-label="Quick tour" title="Quick tour" aria-haspopup="dialog"
+                onClick={() => {
+                    closeMenu();
+                    setIsPaletteOpen(false);
+                    startTour();
+                }}>
+                <FiHelpCircle aria-hidden="true" />
+                <span>Quick tour</span>
+            </button>
             {/* --- RIGHT WINDOW CONTROLS --- */}
             <div className="window-controls" style={{ display: 'flex', alignItems: 'center', gap: '0', position: 'relative' }}>
                 {popup.visible && (
