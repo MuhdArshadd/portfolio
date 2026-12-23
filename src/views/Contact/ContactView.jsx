@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Icons } from '../../components/icons/Icons';
 import './ContactView.css';
 
-const AUTO_CLOSE_DELAY = 5000;
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/mpqobeon";
 
 export const ContactView = () => {
@@ -12,107 +11,85 @@ export const ContactView = () => {
     subject: '', 
     message: '' 
   });
-  const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState(null);
-  const [isClosing, setIsClosing] = useState(false);
-  const [progress, setProgress] = useState(100);
-  const [secondsLeft, setSecondsLeft] = useState(5);
-  
-  const timerRef = useRef(null);
-  const intervalRef = useRef(null);
+  const [isSending, setIsSending] = useState(false);
+  const [errors, setErrors] = useState({});
+  const dialogRef = useRef(null);
+  const sendRef = useRef(null);
+  const requestRef = useRef(null);
 
-  // Clear all timers
-  const clearTimers = useCallback(() => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (intervalRef.current) clearInterval(intervalRef.current);
-  }, []);
+  useEffect(() => () => requestRef.current?.abort(), []);
 
-  const closeModal = useCallback(() => {
-    clearTimers();
-    setIsClosing(true);
-    setTimeout(() => {
-      setShowModal(false);
-      setModalType(null);
-      document.body.style.overflow = 'unset';
-    }, 300);
-  }, [clearTimers]);
+  useLayoutEffect(() => {
+    if (modalType && !dialogRef.current.open) dialogRef.current.showModal();
+  }, [modalType]);
 
-  // Auto-close effect when modal opens
-  useEffect(() => {
-    if (showModal) {
-      setProgress(100);
-      setSecondsLeft(5);
-      
-      // Animate progress bar
-      const startTime = Date.now();
-      intervalRef.current = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const remaining = Math.max(0, AUTO_CLOSE_DELAY - elapsed);
-        const progressPercent = (remaining / AUTO_CLOSE_DELAY) * 100;
-        setProgress(progressPercent);
-        setSecondsLeft(Math.ceil(remaining / 1000));
-      }, 50);
-
-      // Auto close after delay
-      timerRef.current = setTimeout(() => {
-        closeModal();
-      }, AUTO_CLOSE_DELAY);
-
-      return () => clearTimers();
+  function closeResult() {
+    setModalType(null);
+    const submit = sendRef.current;
+    if (submit?.disabled) {
+      document.getElementById('contact-name')?.focus();
+    } else {
+      submit?.focus();
     }
-  }, [showModal, closeModal, clearTimers]);
+  }
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => clearTimers();
-  }, [clearTimers]);
+  function updateField(event) {
+    const { name, value } = event.target;
+    setFormData(previous => ({ ...previous, [name]: value }));
+    if (errors[name]) setErrors(previous => ({ ...previous, [name]: undefined }));
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
+  function fieldFeedback(name) {
+    return {
+      'aria-invalid': errors[name] ? true : undefined,
+      'aria-describedby': errors[name] ? 'contact-' + name + '-error' : undefined,
+    };
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (requestRef.current) return;
+
+    const form = event.currentTarget;
+    const payload = Object.fromEntries(Object.entries(formData).map(([field, value]) => [field, value.trim()]));
+    const errors = {};
+    if (!payload.name) errors.name = 'Enter your name.';
+    if (!payload.email || !form.elements.email.validity.valid) errors.email = 'Enter a valid email address.';
+    if (!payload.message) errors.message = 'Enter a message.';
+    setErrors(errors);
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      form.elements[firstInvalid].focus();
+      return;
+    }
+
+    const request = new AbortController();
+    requestRef.current = request;
+    setIsSending(true);
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      request.abort();
+    }, 15000);
     try {
       const response = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: request.signal,
       });
-
-      if (response.ok) {
-        setModalType('success');
-        setShowModal(true);
-        setIsClosing(false);
-        document.body.style.overflow = 'hidden';
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        throw new Error('Failed');
-      }
+      if (!response.ok) throw new Error('Contact submission failed');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setModalType('success');
     } catch {
-      setModalType('error');
-      setShowModal(true);
-      setIsClosing(false);
-      document.body.style.overflow = 'hidden';
+      if (timedOut || !request.signal.aborted) setModalType('error');
+    } finally {
+      clearTimeout(timeout);
+      requestRef.current = null;
+      if (timedOut || !request.signal.aborted) setIsSending(false);
     }
-  };
-
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
-      closeModal();
-    }
-  };
-
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape' && showModal) {
-        closeModal();
-      }
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [showModal, closeModal]);
+  }
 
   return (
     <div className="contact-container animate-view">
@@ -167,35 +144,39 @@ export const ContactView = () => {
               <label htmlFor="contact-name" className="comment-text">
                 YOUR_NAME <span className="required">*</span>
               </label>
-              <input id="contact-name" name="name" autoComplete="name"
+              <input id="contact-name" name="name" autoComplete="name" readOnly={isSending}
                 type="text" 
                 placeholder="name" 
                 required 
                 value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                onChange={updateField}
+                {...fieldFeedback('name')}
               />
+              {errors.name && <p id="contact-name-error" className="contact-field-error" role="alert">{errors.name}</p>}
             </div>
 
             <div className="form-group">
               <label htmlFor="contact-email" className="comment-text">
                 YOUR_EMAIL <span className="required">*</span>
               </label>
-              <input id="contact-email" name="email" autoComplete="email"
+              <input id="contact-email" name="email" autoComplete="email" readOnly={isSending}
                 type="email" 
                 placeholder="email" 
                 required 
                 value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                onChange={updateField}
+                {...fieldFeedback('email')}
               />
+              {errors.email && <p id="contact-email-error" className="contact-field-error" role="alert">{errors.email}</p>}
             </div>
 
             <div className="form-group">
               <label htmlFor="contact-subject" className="comment-text">SUBJECT</label>
-              <input id="contact-subject" name="subject"
+              <input id="contact-subject" name="subject" readOnly={isSending}
                 type="text" 
                 placeholder="subject" 
                 value={formData.subject}
-                onChange={(e) => setFormData({...formData, subject: e.target.value})}
+                onChange={updateField}
               />
             </div>
 
@@ -203,21 +184,25 @@ export const ContactView = () => {
               <label htmlFor="contact-message" className="comment-text">
                 MESSAGE <span className="required">*</span>
               </label>
-              <textarea id="contact-message" name="message"
+              <textarea id="contact-message" name="message" readOnly={isSending}
                 placeholder="'your message'" 
                 rows="5" 
                 required 
                 value={formData.message}
-                onChange={(e) => setFormData({...formData, message: e.target.value})}
+                onChange={updateField}
+                {...fieldFeedback('message')}
               ></textarea>
+              {errors.message && <p id="contact-message-error" className="contact-field-error" role="alert">{errors.message}</p>}
             </div>
 
             <button 
               type="submit" 
               className="submit-btn"
+              ref={sendRef}
+              aria-disabled={isSending || undefined}
               disabled={!formData.name || !formData.email || !formData.message}
             >
-              Send Message
+              {isSending ? 'Sending…' : 'Send Message'}
             </button>
             
             <div className="comment-text footer">// Powered by Formspree</div>
@@ -225,54 +210,33 @@ export const ContactView = () => {
         </div>
       </div>
 
-      {/* MODAL with Progress Bar */}
-      {showModal && (
-        <div 
-          className={`modal-backdrop ${isClosing ? 'closing' : ''}`} 
-          onClick={handleBackdropClick}
+      {modalType && (
+        <dialog
+          ref={dialogRef}
+          className={`contact-modal-box ${modalType}`}
+          aria-labelledby="contact-result-title"
+          aria-describedby="contact-result-description"
+          onClose={closeResult}
+          onKeyDown={event => event.stopPropagation()}
         >
-          <div 
-            className={`contact-modal-box ${modalType} ${isClosing ? 'closing' : ''}`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <div className="modal-categories">
-                <span className="modal-category">
-                  {modalType === 'success' ? 'TRANSMISSION SUCCESS' : 'TRANSMISSION FAILED'}
-                </span>
-              </div>
-              <button className="modal-close" onClick={closeModal}>×</button>
+          <div className="modal-header">
+            <div className="modal-category">
+              {modalType === 'success' ? 'TRANSMISSION SUCCESS' : 'TRANSMISSION FAILED'}
             </div>
-
-            <div className="modal-icon">
-              {modalType === 'success' ? '✓' : '✕'}
-            </div>
-            
-            <h2 className="modal-title">
-              {modalType === 'success' ? 'SENT SUCCESSFULLY' : 'ERROR'}
-            </h2>
-            
-            <p className="modal-message">
-              {modalType === 'success' 
-                ? "Your message has been compiled and delivered. I'll get back to you shortly!" 
-                : "The system encountered an error. Please check your connection or reach out via LinkedIn."}
-            </p>
-
-            <button className="modal-btn" onClick={closeModal}>
-              Return to Editor ({secondsLeft}s)
-            </button>
-
-            {/* Progress Bar */}
-            <div className="modal-progress-container">
-              <div 
-                className="modal-progress-bar" 
-                style={{ width: `${progress}%` }}
-              ></div>
-            </div>
+            <button type="button" className="modal-close" aria-label="Close result"
+              onClick={() => dialogRef.current.close()}>×</button>
           </div>
-        </div>
+
+          <div className="modal-icon" aria-hidden="true">{modalType === 'success' ? '✓' : '✕'}</div>
+          <h2 className="modal-title" id="contact-result-title">{modalType === 'success' ? 'SENT SUCCESSFULLY' : 'ERROR'}</h2>
+          <p className="modal-message" id="contact-result-description">
+            {modalType === 'success'
+              ? "Thanks for reaching out. I'll get back to you shortly."
+              : 'Your message is still here. Try again or reach out by email.'}
+          </p>
+          <button type="button" className="modal-btn" onClick={() => dialogRef.current.close()}>Return to editor</button>
+        </dialog>
       )}
-      
     </div>
   );
 };

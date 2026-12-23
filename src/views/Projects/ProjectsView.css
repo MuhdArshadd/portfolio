@@ -617,3 +617,8 @@
         justify-content: center; /* Center the text when the button spans full width */
     }
 }
+.project-source-note {
+    align-self: center;
+    color: #b7b7ce;
+    font: 12px/1.5 var(--mono);
+}

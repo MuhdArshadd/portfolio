@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Icons } from './components/icons/Icons.jsx';
 import { fileSystem } from './data/index.js';
@@ -15,6 +15,30 @@ import './testing/explorer.css';
 const TestExplorer = React.lazy(() => import('./testing/TestExplorer'));
 const TestingLab = React.lazy(() => import('./testing/TestingLab'));
 
+const pageFiles = {
+    home: 'home.jsx',
+    about: 'about.html',
+    experience: 'experiences.json',
+    projects: 'projects.js',
+    skills: 'skills.json',
+    contact: 'contact.css',
+    'git-ignore': '.gitignore',
+    'experience-diff': 'experiences.json (Working Tree)',
+    'cad-copilot': 'Extension: Cad Copilot',
+    testing: testFiles.overview,
+    'testing-heartcare': testFiles.heartcare,
+    'testing-cinema': testFiles.cinema,
+    'testing-expirytrack': testFiles.expiry,
+    'testing-mycare': testFiles.mycare,
+    'test-runs': testFiles.runs,
+};
+const filePages = new Map(Object.entries(pageFiles).map(([page, file]) => [file, page]));
+const fileFromLocation = () => {
+    const page = window.location.hash.slice(1);
+    if (!page) return pageFiles.home;
+    return Object.hasOwn(pageFiles, page) ? pageFiles[page] : undefined;
+};
+
 function App() {
     // --- STATE ---
     const [tourStatus, setTourStatus] = useState('welcome');
@@ -26,13 +50,18 @@ function App() {
         dismiss: () => setTourStatus('closed'),
         complete: () => setTourStatus('completed'),
     };
-    const [activeFile, setActiveFile] = useState('home.jsx');
-    const [openFiles, setOpenFiles] = useState(['home.jsx', 'about.html']);
+    const [activeFile, setActiveFile] = useState(() => fileFromLocation() ?? pageFiles.home);
+    const [openFiles, setOpenFiles] = useState(() => [...new Set([pageFiles.home, pageFiles.about, activeFile])]);
     const [sidebarVisible, setSidebarVisible] = useState(true);
-    const [activeSidebar, setActiveSidebar] = useState('explorer');
+    const [activeSidebar, setActiveSidebar] = useState(() => testPage(activeFile) ? 'testing' : 'explorer');
     const [expandedFolders, setExpandedFolders] = useState(['PORTFOLIO']);
     const [isChatOpen, setIsChatOpen] = useState(false);
-    const [isBotActive, setBotActive] = useState(true);
+    const [extState, updateExtState] = useState('enabled');
+    const isBotActive = extState === 'enabled';
+    const setExtState = (state) => {
+        updateExtState(state);
+        if (state !== 'enabled') setIsChatOpen(false);
+    };
     const [terminalVisible, setTerminalVisible] = useState(false);
     const [terminalHeight, setTerminalHeight] = useState(250);
     const isDraggingRef = useRef(false);
@@ -62,15 +91,40 @@ function App() {
 
     // --- HELPER FUNCTIONS ---
     const toggleFolder = (folder) => setExpandedFolders(prev => prev.includes(folder) ? prev.filter(f => f !== folder) : [...prev, folder]);
-    const activateFile = (filename) => {
+    const selectFile = useCallback((filename) => {
         setActiveFile(filename);
         if (testPage(filename)) {
             setActiveSidebar('testing');
             setSidebarVisible(true);
-        } else if (activeSidebar === 'testing') {
-            setActiveSidebar('explorer');
+        } else {
+            setActiveSidebar(previous => previous === 'testing' ? 'explorer' : previous);
         }
+    }, []);
+    const activateFile = (filename, replace = false) => {
+        const page = filePages.get(filename);
+        if (!page) return;
+        if (filename !== fileFromLocation()) {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.hash = page;
+            if (replace) window.history.replaceState(null, '', nextUrl);
+            else window.history.pushState(null, '', nextUrl);
+        }
+        selectFile(filename);
     };
+    useEffect(() => {
+        function restoreFile() {
+            const filename = fileFromLocation();
+            if (!filename) return;
+            setOpenFiles(files => files.includes(filename) ? files : [...files, filename]);
+            selectFile(filename);
+        }
+        window.addEventListener('hashchange', restoreFile);
+        window.addEventListener('popstate', restoreFile);
+        return () => {
+            window.removeEventListener('hashchange', restoreFile);
+            window.removeEventListener('popstate', restoreFile);
+        };
+    }, [selectFile]);
     const openFile = (filename) => {
         setOpenFiles((currentFiles) => currentFiles.includes(filename) ? currentFiles : [...currentFiles, filename]);
         activateFile(filename);
@@ -102,11 +156,11 @@ function App() {
         const newOpenFiles = openFiles.filter(f => f !== targetFile);
         if (newOpenFiles.length === 0) { 
             setOpenFiles(['home.jsx']); 
-            activateFile('home.jsx');
+            activateFile('home.jsx', true);
         } else { 
             setOpenFiles(newOpenFiles); 
             if (activeFile === targetFile) {
-                activateFile(newOpenFiles[newOpenFiles.length - 1]);
+                activateFile(newOpenFiles[newOpenFiles.length - 1], true);
             }
         }
     };
@@ -126,7 +180,7 @@ function App() {
     const closeAllFiles = () => {
         setTestChoices({});
         setOpenFiles(['home.jsx']);
-        activateFile('home.jsx');
+        activateFile('home.jsx', true);
     };
     const toggleSidebar = () => {
         setSidebarVisible(!sidebarVisible);
@@ -253,7 +307,7 @@ function App() {
                         </div>
                         
                         <div ref={editorContentRef} tabIndex={-1} id="editor" className="editor-content" style={{ flex: 1, overflowY: 'auto' }}>
-                            {!activeTest && <FileContent activeFile={activeFile} setBotActive={setBotActive} openFile={openFile} closeFile={closeFile}/>}
+                            {!activeTest && <FileContent activeFile={activeFile} extState={extState} setExtState={setExtState} openFile={openFile} closeFile={closeFile}/>}
                             {labOpen && <React.Suspense fallback={<p>Loading testing lab…</p>}>
                                 <TestingLab active={activeTest} choices={testChoices} openTest={openTest} pick={pickTest}/>
                             </React.Suspense>}

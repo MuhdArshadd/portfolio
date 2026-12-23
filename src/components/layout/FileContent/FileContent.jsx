@@ -14,7 +14,7 @@ import {
     DiffView,
 } from '../../panels/index'
 
-export const FileContent = ({ activeFile, openFile, setBotActive, closeFile }) => {
+export const FileContent = ({ activeFile, openFile, extState, setExtState, closeFile }) => {
     switch (activeFile) {
         case 'home.jsx':
             return <HomeView openFile={openFile}/>;
@@ -29,7 +29,7 @@ export const FileContent = ({ activeFile, openFile, setBotActive, closeFile }) =
         case 'contact.css':
             return <ContactView />;
         case 'Extension: Cad Copilot':
-            return <ExtensionView setBotActive={setBotActive} />;
+            return <ExtensionView extState={extState} setExtState={setExtState} />;
         case '.gitignore':
             return <GitIgnoreView />;
         case 'experiences.json (Working Tree)':

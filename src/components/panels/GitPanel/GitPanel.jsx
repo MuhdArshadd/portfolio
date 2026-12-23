@@ -75,17 +75,17 @@ export const DiffView = ({ onClose }) => {
                                 <div className="timeline-dot" style={{ backgroundColor: '#23d18b', borderColor: '#23d18b', boxShadow: '0 0 0 4px rgba(35, 209, 139, 0.2)' }}></div>
                                 
                                 <div className="diff-addition-box">
-                                    <div className="timeline-date" style={{ color: '#23d18b', fontWeight: 'bold' }}>Present - Future</div>
+                                    <div className="timeline-date" style={{ color: '#23d18b', fontWeight: 'bold' }}>Example · Future role</div>
                                     <h3 className="timeline-role" style={{ color: '#23d18b' }}>Software Engineer</h3>
-                                    <div className="timeline-company" style={{ color: '#23d18b' }}>@ [Your Company Name Here] 👀</div>
+                                    <div className="timeline-company" style={{ color: '#23d18b' }}>Fictional example</div>
                                     
                                     <p className="timeline-desc" style={{ color: '#cccccc' }}>
-                                        Hired Muhammad Arshad after exploring his interactive portfolio and evidence across quality engineering, backend systems and mobile development.
+                                        This sample illustrates how a future role could appear in the portfolio’s version history.
                                     </p>
                                     
                                     <div className="timeline-tech">
-                                        <span className="tech-badge" style={{ borderColor: '#23d18b', color: '#23d18b', backgroundColor: 'rgba(35, 209, 139, 0.1)' }}>+ Offer Signed</span>
-                                        <span className="tech-badge" style={{ borderColor: '#23d18b', color: '#23d18b', backgroundColor: 'rgba(35, 209, 139, 0.1)' }}>+ Ready to Work</span>
+                                        <span className="tech-badge" style={{ borderColor: '#23d18b', color: '#23d18b', backgroundColor: 'rgba(35, 209, 139, 0.1)' }}>+ Sample entry</span>
+                                        <span className="tech-badge" style={{ borderColor: '#23d18b', color: '#23d18b', backgroundColor: 'rgba(35, 209, 139, 0.1)' }}>+ Career goal</span>
                                     </div>
                                 </div>
                             </div>

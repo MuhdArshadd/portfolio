@@ -44,13 +44,13 @@ function Overview({ latest, go, run, layout, setLayout, progress }) {
       </div>
       <ol className="qa-steps">
         <li><LuFileText/><h3>Review requirements</h3>
-          <p>I check the software requirement documentation and acceptance criteria against the Figma designs and flag open questions.</p>
+          <p>I check the software requirements and acceptance criteria against the Figma designs and flag open questions.</p>
         </li>
         <li><LuGitPullRequest/><h3>Design test cases</h3>
           <p>While developers build the feature, I write test cases and agree on expected results with them.</p>
         </li>
         <li><LuTestTubes/><h3>Test and automate</h3>
-          <p>I explore the UI, check APIs in Postman and automate repeatable regression tests with selected automation framework.</p>
+          <p>I explore the UI, check APIs in Postman and automate repeatable regression tests with a framework suited to the project.</p>
         </li>
         <li><LuClipboardCheck/><h3>Report and retest</h3>
           <p>I document defects with steps and evidence, verify fixes and share results for the sprint demo.</p>

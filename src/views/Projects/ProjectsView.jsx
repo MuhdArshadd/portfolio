@@ -71,6 +71,7 @@ const ProjectCard = ({ project, onClick }) => (
     </div>
     <div className="project-meta-row">
       <div className="project-links" onClick={(e) => e.stopPropagation()}>
+        {project.sourceNote && <span className="project-source-note">{project.sourceNote}</span>}
         {project.links.map((link) => (
           <a
             key={link.type}
@@ -178,6 +179,7 @@ const ProjectModal = ({ project, onClose }) => {
           </div>
 
           <div className="modal-links">
+            {project.sourceNote && <span className="project-source-note">{project.sourceNote}</span>}
             {project.links.map((link) => (
               <a
                 key={link.type}

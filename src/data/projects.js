@@ -29,9 +29,8 @@ export const projectsData = [
     title: "C++ Unit Testing & CI Practice",
     description: "A focused unit-testing project using dependency injection, mocks and automated build/test workflows to isolate C++ components and verify behaviour.",
     tech: ["C++", "GoogleTest", "GoogleMock", "CMake", "CTest", "GitLab CI"],
-    links: [
-        { type: "gitlab", url: "https://gitlab.com/arshad-group3/cpp-unit-testing-training" },
-    ],
+    links: [],
+    sourceNote: "Private GitLab repository",
     status: "Practice Project",
     details: {
       challenge: "Test C++ components independently from external dependencies while keeping the build and test process repeatable.",

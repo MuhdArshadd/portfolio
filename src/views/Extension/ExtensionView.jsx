@@ -1,22 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Icons } from '../../components/icons/Icons';
 import { extensionChangelogData } from '../../data/index.js'; 
 import './ExtensionView.css'; 
 import '../index.css';
 
-export const ExtensionView = ({ setBotActive }) => {
+export const ExtensionView = ({ extState, setExtState }) => {
     const [activeTab, setActiveTab] = useState('details');
-    const [extState, setExtState] = useState('enabled'); 
     const [autoUpdate, setAutoUpdate] = useState(true);
     
     // 'status', 'install', 'settings', or null
     const [openMenu, setOpenMenu] = useState(null); 
 
-    useEffect(() => {
-        if (setBotActive) {
-            setBotActive(extState === 'enabled');
-        }
-    }, [extState, setBotActive]);
+    function closeDropdown(event, action) {
+        event.currentTarget.closest('.ext-dropdown').previousElementSibling.focus();
+        setOpenMenu(null);
+        action?.();
+    }
+
+    function handleEscape(event) {
+        if (event.key !== 'Escape' || !openMenu) return;
+        event.currentTarget.querySelector('button[aria-expanded="true"]')?.focus();
+        setOpenMenu(null);
+    }
 
     return (
         <div className="ext-container animate-view">
@@ -31,14 +36,12 @@ export const ExtensionView = ({ setBotActive }) => {
                     <h1 className="ext-title">Cad Copilot</h1>
                     <div className="ext-meta-row">
                         <span style={{ color: '#4fc1ff' }}>Arshad Specialist</span>
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>⬇ 14,204</span>
-                        <span style={{ color: '#cca700' }}>★★★★★ (5)</span>
-                        <span style={{ color: '#c586c0' }}>♥ Sponsor</span>
+                        <span>Portfolio extension demo</span>
                     </div>
-                    <p className="ext-desc">Open/Run/Debug Portfolio Questions by leveraging the Activity Bar, Chat logic, and much more.</p>
+                    <p className="ext-desc">Open the sidebar chat to explore my experience, skills and projects.</p>
                     
                     {/* --- BULLETPROOF OVERLAY ACTIONS ROW --- */}
-                    <div className="ext-actions-row" style={{ position: 'relative', zIndex: openMenu ? 9999 : 1 }}>
+                    <div className="ext-actions-row" onKeyDown={handleEscape} style={{ position: 'relative', zIndex: openMenu ? 9999 : 1 }}>
                         
                         {/* 1. The Invisible Backdrop (Closes menu when clicking outside) */}
                         {openMenu && (
@@ -51,6 +54,7 @@ export const ExtensionView = ({ setBotActive }) => {
                         {/* 2. Disable/Enable Dropdown */}
                         <div style={{ position: 'relative', zIndex: openMenu === 'status' ? 9999 : 1 }}>
                             <button 
+                                aria-expanded={openMenu === 'status'}
                                 onClick={() => setOpenMenu(openMenu === 'status' ? null : 'status')}
                                 className="ext-btn primary"
                             >
@@ -58,12 +62,12 @@ export const ExtensionView = ({ setBotActive }) => {
                             </button>
                             {openMenu === 'status' && (
                                 <div className="ext-dropdown">
-                                    <div className="ext-dropdown-item" onClick={() => { setExtState('enabled'); setOpenMenu(null); setBotActive(true);}}>
+                                    <button type="button" className="ext-dropdown-item" onClick={event => closeDropdown(event, () => setExtState('enabled'))}>
                                         {extState === 'enabled' ? <Icons.Check /> : <span style={{width: '16px'}}></span>} Enabled
-                                    </div>
-                                    <div className="ext-dropdown-item" onClick={() => { setExtState('disabled'); setOpenMenu(null); setBotActive(true);}}>
+                                    </button>
+                                    <button type="button" className="ext-dropdown-item" onClick={event => closeDropdown(event, () => setExtState('disabled'))}>
                                         {extState === 'disabled' ? <Icons.Check /> : <span style={{width: '16px'}}></span>} Disabled
-                                    </div>
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -71,6 +75,7 @@ export const ExtensionView = ({ setBotActive }) => {
                         {/* 3. Uninstall/Install Dropdown */}
                         <div style={{ position: 'relative', zIndex: openMenu === 'install' ? 9999 : 1 }}>
                             <button 
+                                aria-expanded={openMenu === 'install'}
                                 onClick={() => setOpenMenu(openMenu === 'install' ? null : 'install')}
                                 className="ext-btn secondary"
                             >
@@ -78,12 +83,12 @@ export const ExtensionView = ({ setBotActive }) => {
                             </button>
                             {openMenu === 'install' && (
                                 <div className="ext-dropdown">
-                                    <div className="ext-dropdown-item" onClick={() => { setExtState('enabled'); setOpenMenu(null); setBotActive(true); }}>
+                                    <button type="button" className="ext-dropdown-item" onClick={event => closeDropdown(event, () => setExtState('enabled'))}>
                                         {extState !== 'uninstalled' ? <Icons.Check /> : <span style={{width: '16px'}}></span>} Installed
-                                    </div>
-                                    <div className="ext-dropdown-item" onClick={() => { setExtState('uninstalled'); setOpenMenu(null); setBotActive(true);}}>
+                                    </button>
+                                    <button type="button" className="ext-dropdown-item" onClick={event => closeDropdown(event, () => setExtState('uninstalled'))}>
                                         {extState === 'uninstalled' ? <Icons.Check /> : <span style={{width: '16px'}}></span>} Uninstalled
-                                    </div>
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -91,16 +96,19 @@ export const ExtensionView = ({ setBotActive }) => {
                         {/* 4. Settings Gear Dropdown */}
                         <div style={{ position: 'relative', zIndex: openMenu === 'settings' ? 9999 : 1 }}>
                             <button 
+                                aria-expanded={openMenu === 'settings'}
                                 onClick={() => setOpenMenu(openMenu === 'settings' ? null : 'settings')}
+                                aria-label="Extension settings"
                                 className="ext-btn secondary icon-only"
                             >
                                 <Icons.Settings />
                             </button>
                             {openMenu === 'settings' && (
                                 <div className="ext-dropdown">
-                                    <div className="ext-dropdown-item" onClick={() => { setAutoUpdate(!autoUpdate); setOpenMenu(null); }}>
+                                    <button type="button" className="ext-dropdown-item" aria-pressed={autoUpdate}
+                                        onClick={event => closeDropdown(event, () => setAutoUpdate(!autoUpdate))}>
                                         {autoUpdate ? <Icons.Check /> : <span style={{width: '16px'}}></span>} Auto Update
-                                    </div>
+                                    </button>
                                 </div>
                             )}
                         </div>
@@ -111,12 +119,12 @@ export const ExtensionView = ({ setBotActive }) => {
 
             {/* Tabs */}
             <div className="ext-tabs-row">
-                <div onClick={() => setActiveTab('details')} className={`ext-tab ${activeTab === 'details' ? 'active' : ''}`}>
+                <button type="button" aria-pressed={activeTab === 'details'} onClick={() => setActiveTab('details')} className={`ext-tab ${activeTab === 'details' ? 'active' : ''}`}>
                     Details
-                </div>
-                <div onClick={() => setActiveTab('changelog')} className={`ext-tab ${activeTab === 'changelog' ? 'active' : ''}`}>
+                </button>
+                <button type="button" aria-pressed={activeTab === 'changelog'} onClick={() => setActiveTab('changelog')} className={`ext-tab ${activeTab === 'changelog' ? 'active' : ''}`}>
                     Changelog
-                </div>
+                </button>
             </div>
 
             {/* Markdown Body: Details Tab */}
@@ -126,15 +134,15 @@ export const ExtensionView = ({ setBotActive }) => {
                     <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', marginTop: '15px' }}>
                         <span className="ext-tag dark">version 1.2.5</span>
                         <span className={`ext-tag ${extState === 'uninstalled' ? 'grey' : 'blue'}`}>
-                            {extState === 'uninstalled' ? 'not installed' : 'installed globally'}
+                            {extState === 'uninstalled' ? 'not installed' : 'installed in demo'}
                         </span>
                     </div>
-                    <p>A highly sophisticated "AI" assistant natively integrated into the portfolio environment. Yada, yada, yada... wait, are you actually reading the extension documentation? I admire your thoroughness! Basically, it's a fun little chat widget to help you navigate my tech stack and discover Easter eggs.</p>
+                    <p>Cad Copilot is a simulated extension. It offers preset answers about my work inside the portfolio.</p>
                     
                     <h3 className="ext-h3">Features</h3>
-                        <p>This extension will aggressively auto-complete your code with incorrect syntax and break your build... just kidding. Here is what this actually does:</p>                    <ul style={{ paddingLeft: '20px', marginTop: '10px' }}>
-                        <li>Context-aware portfolio guidance (it knows you are snooping around).</li>
-                        <li>Instant answers about my tech stack so you don't have to hunt for my resume.</li>
+                        <p>Use the assistant to explore the following topics.</p>                    <ul style={{ paddingLeft: '20px', marginTop: '10px' }}>
+                        <li>Quick guidance for exploring the portfolio.</li>
+                        <li>Answers about my technical skills and project experience.</li>
                         <li>Pre-configured shortcut buttons because typing is exhausting and I don't want to implement real chatbot lol.</li>
                         <li>A concerning amount of self-awareness and fourth-wall breaks.</li>
                     </ul>
