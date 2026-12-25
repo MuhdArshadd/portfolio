@@ -4,8 +4,8 @@ export const projectsData = [
     projectArea: "quality",
     categories: ["UI AUTOMATION", "END-TO-END TESTING"],
     title: "Cinema Booking Flow - Playwright Automation",
-    description: "A JavaScript UI-automation practice project covering a dynamic, multi-step cinema-booking journey with resilient Playwright selectors and assertions.",
-    tech: ["Playwright", "JavaScript", "UI Automation", "E2E Testing"],
+    description: "A TypeScript UI-automation practice project covering a dynamic, multi-step cinema-booking journey with resilient Playwright selectors and assertions.",
+    tech: ["Playwright", "TypeScript", "UI Automation", "E2E Testing"],
     links: [
       { type: "github", url: "https://github.com/MuhdArshadd/cinema-booking-flow-playwright-practice" },
     ],
