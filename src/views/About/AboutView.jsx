@@ -173,6 +173,27 @@ export const AboutView = ({ openFile }) => {
                   </>
                 )}
               </div>
+              {credential.details && (
+                <details className="credential-details">
+                  <summary>View credential details</summary>
+                  <div className="credential-evidence">
+                    <dl>
+                      <div><dt>Issued by</dt><dd>{credential.details.issuer}</dd></div>
+                      {credential.details.issued && <div><dt>Issued on</dt><dd>{credential.details.issued}</dd></div>}
+                      {credential.details.period && <div><dt>Programme dates</dt><dd>{credential.details.period}</dd></div>}
+                      {credential.details.credentialId && <div><dt>Credential ID</dt><dd className="credential-id">{credential.details.credentialId}</dd></div>}
+                    </dl>
+                    {credential.details.note && <p className="credential-evidence-note">{credential.details.note}</p>}
+                    {credential.details.url && <a className="credential-link" href={credential.details.url} target="_blank" rel="noopener noreferrer">Verify credential ↗</a>}
+                    {credential.details.image && (
+                      <a className="credential-image" href={credential.details.image} target="_blank" rel="noopener noreferrer" aria-label={'Open full certificate for ' + credential.name}>
+                        <img src={credential.details.image} alt={credential.name + ' certificate'} loading="lazy" />
+                        <span>Open full certificate ↗</span>
+                      </a>
+                    )}
+                  </div>
+                </details>
+              )}
             </div>
             <span className={`credential-status ${credential.statusClass}`}>
               {credential.status}

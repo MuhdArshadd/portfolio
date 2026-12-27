@@ -50,14 +50,24 @@ export const portfolioData = {
             name: "Graduate Technologist (MBOT)",
             note: "Information & Communication Technology (IT) · Approved 30 Nov 2026",
             status: "Registered",
+            details: { issuer: "Malaysia Board of Technologists", issued: "November 2026", credentialId: "GT26110230", note: "Awaiting Original Certificate Issuance" },
             statusClass: "completed"
         },
         {
             id: "talentlabs-backend-development",
             name: "TalentLabs Certified Associate in Back-End Development",
             note: "Backend development programme",
+            details: { issuer: "TalentLabs", issued: "27 December 2026", credentialId: "2QDFSYOcQ96uY9gCAydU8Q", url: "https://www.talentlabs.org/certificate/2QDFSYOcQ96uY9gCAydU8Q", image: "/certificates/talentlabs-backend.png" },
             status: "Completed",
             statusClass: "completed"
+        },
+        {
+            id: "niit-artificial-intelligence",
+            name: "Certificate in Artificial Intelligence",
+            note: "NIIT · 50-hour programme",
+            status: "Outstanding",
+            statusClass: "distinction",
+            details: { issuer: "NIIT WBA Centre, Malaysia", issued: "1 October 2024", note: "Certificate of Competence · Outstanding level · 50 hours", image: "/certificates/niit-ai.png" }
         },
         {
             id: "istqb-ctfl-v4",
@@ -69,7 +79,8 @@ export const portfolioData = {
         {
             id: "kyouthxgift-2025",
             name: "KYouthXGIFT 2025",
-            note: "Online upskilling and professional readiness program in Malaysia under Khazanah Nasional's broader",
+            note: "Professional readiness and upskilling programme",
+            details: { issuer: "Khazanah Nasional · K-Youth / GIFT", period: "21 July – 26 September 2025", image: "/certificates/gift-distinction.png" },
             status: "Top 15% Distinction",
             statusClass: "distinction",
             link: {
